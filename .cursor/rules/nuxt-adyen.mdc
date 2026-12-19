@@ -1,0 +1,17 @@
+---
+description: Strict Nuxt 4 v2.1 rules: English syntax, bilingual comments, @nuxtjs/i18n v10, WebP, Lazy*, and Adyen anti-AI slop design
+globs:
+  - "app/**/*.{vue,ts,css}"
+  - "i18n/**/*.json"
+  - "nuxt.config.ts"
+---
+
+# Serambi Qur'an v2.1 — Cursor Rules
+
+- Use **100% professional English code syntax** across all files, types, props, composables, and routes.
+- Write concise **bilingual comments (`// English | Indonesia`)** on modules and key logic blocks.
+- Always use **`pnpm`** (never `npm` or `yarn`).
+- Route **all UI strings** through `@nuxtjs/i18n` (`t('...')`) and keep `i18n/locales/id.json` and `en.json` 1:1 in sync.
+- Keep all Supabase Indonesian column mappings isolated inside `app/utils/supabaseMapper.ts`.
+- Use **WebP** assets (`public/images/*.webp`), `<NuxtImg>`, and Nuxt 4 `Lazy*` components for below-the-fold sections and modals.
+- Follow the Adyen-inspired design system (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, `#E2E5E8` hairline borders, `mono-eyebrow`, `tabular`, `i-lucide-*`). No glassmorphism, neon gradients, or heavy shadows.

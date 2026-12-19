@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Adyen-inspired Enterprise Precision Design Tokens | Token Desain Presisi Enterprise ala Adyen */
+@theme {
+  --color-adyen-white: #ffffff;
+  --color-adyen-warm: #f6f5f4;
+  --color-adyen-midnight: #001222;
+  --color-adyen-midnight-soft: #0a2239;
+  --color-adyen-green: #00d16a;
+  --color-adyen-green-dark: #00a854;
+  --color-adyen-ink: #001222;
+  --color-adyen-muted: #52606d;
+  --color-adyen-line: #e2e5e8;
+  --color-adyen-line-dark: rgba(255, 255, 255, 0.14);
+
+  /* Typography | Tipografi */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-arabic: "Amiri", Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #ffffff;
+    color: #001222;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: #ffffff;
+    color: #001222;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #00d16a;
+    color: #001222;
+  }
+}
+
+/* Monospace editorial eyebrow label | Label eyebrow monospace gaya editorial */
+.mono-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hairline surfaces without heavy shadows | Permukaan garis tipis tanpa bayangan berat */
+.surface-hairline {
+  background-color: #ffffff;
+  border: 1px solid #e2e5e8;
+}
+
+.surface-warm {
+  background-color: #f6f5f4;
+  border: 1px solid #e5e4e2;
+}
+
+.surface-midnight {
+  background-color: #001222;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Controlled 6px-radius solid buttons (anti-AI slop) | Tombol solid radius terkendali 6px */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #00d16a;
+  color: #001222;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid #00d16a;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.btn-brand:hover {
+  background-color: #00bc5f;
+  border-color: #00bc5f;
+}
+
+.btn-brand:active {
+  transform: translateY(1px);
+}
+
+.btn-brand:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #001222;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid #001222;
+  transition: background-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-dark:hover {
+  background-color: #0a2239;
+}
+
+.btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: #001222;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0.625rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #cbd2d9;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-outline-light:hover {
+  background-color: #f6f5f4;
+  border-color: #001222;
+}
+
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background-color: #ffffff;
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1;
+  padding: 0.5rem 0.875rem;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+}
+
+/* Crisp form controls | Kontrol formulir bersih & fokus tajam */
+.field-input {
+  width: 100%;
+  background-color: #ffffff;
+  color: #001222;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field-input:focus {
+  border-color: #001222;
+  box-shadow: 0 0 0 2px rgba(0, 209, 106, 0.35);
+}
+
+.field-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #52606d;
+  margin-bottom: 0.375rem;
+}
+
+/* Tabular numerals for stable metric/table layouts | Angka tabular agar tabel tidak goyang */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight GPU-only page transitions | Transisi halaman ringan berbasis opacity */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 140ms ease;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* Lightweight CSS marquee ticker | Animasi marquee CSS ringan */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Respect user reduced-motion preferences | Hormati preferensi pengurangan gerak pengguna */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+}

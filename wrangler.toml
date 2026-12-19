@@ -1,0 +1,8 @@
+# Optional Wrangler configuration for Cloudflare Pages
+# Konfigurasi Wrangler opsional untuk Cloudflare Pages
+name = "serambi-quran"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "./dist"
+
+[vars]
+NODE_VERSION = "22"
