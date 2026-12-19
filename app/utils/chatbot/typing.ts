@@ -1,5 +1,5 @@
-// UNIX module 6/6: Adaptive thinking delay & smooth chunked typewriter pacing
-// Modul UNIX 6/6: Jeda berpikir adaptif & ritme animasi mengetik halus sesuai kompleksitas
+// UNIX module 8/8: Adaptive thinking delay & smooth chunked typewriter pacing
+// Modul UNIX 8/8: Jeda berpikir adaptif & ritme animasi mengetik halus sesuai kompleksitas
 
 export interface TypingPlan {
   thinkMs: number

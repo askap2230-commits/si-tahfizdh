@@ -1,11 +1,17 @@
-// Declarative deterministic chatbot knowledge base (34 factual bilingual intents)
-// Basis pengetahuan chatbot deterministik deklaratif (34 intent faktual dwibahasa)
+// Declarative deterministic chatbot knowledge base (42 factual bilingual intents)
+// Basis pengetahuan chatbot deterministik deklaratif (42 intent faktual dwibahasa)
 
 export type ChatbotDynamicHandler =
   | 'live_stats'
   | 'live_ranking'
   | 'live_award'
   | 'live_semester'
+  | 'live_students'
+  | 'live_teachers'
+  | 'live_recent_recitations'
+  | 'live_pending_promotions'
+  | 'live_class_breakdown'
+  | 'live_passing_summary'
   | 'surah_lookup'
   | 'score_calculator'
 
@@ -74,7 +80,7 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'robot', weight: 1.8 },
     ],
     answer: {
-      id: 'Saya asisten lokal berbasis aturan deterministik (bukan AI LLM). Jawaban diproses di browser memakai normalisasi slang & stemming Indonesia, pencocokan fonetik tanpa spasi, Jaro-Winkler, Damerau-Levenshtein, Character Trigram, BM25, dan Reciprocal Rank Fusion — cepat, ringan, tanpa API key, dan selalu berbasis fakta website ini.',
+      id: 'Saya asisten lokal berbasis aturan deterministik 8-modul (bukan AI LLM). Jawaban diproses di browser memakai Gazetteer Entity Linking ke data live Supabase (tanpa membocorkan password), normalisasi slang & stemming Indonesia, pencocokan fonetik tanpa spasi, Damerau-Levenshtein, Jaro-Winkler, Trigram, BM25, serta ambang anti-cocoklogi.',
       en: 'I am a deterministic local assistant (not an LLM). Answers are computed in your browser using Indonesian slang normalization & stemming, zero-space phonetic matching, Jaro-Winkler, Damerau-Levenshtein, Character Trigrams, BM25, and Reciprocal Rank Fusion — fast, lightweight, zero API keys, and strictly factual.',
     },
     followUps: ['tech_stack', 'privacy_security'],
@@ -595,7 +601,7 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
     keywords: [
       { term: 'bahasa', weight: 2.8 },
       { term: 'language', weight: 2.8 },
-      { term: 'indonesia', weight: 2.0 },
+      { term: 'indonesia', weight: 0.6 },
       { term: 'english', weight: 2.2 },
       { term: 'i18n', weight: 2.6 },
     ],
@@ -664,6 +670,145 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       en: 'You are welcome! If you have any other questions about recitations, scores, ID photos, or surahs, just type here.',
     },
     followUps: ['live_stats', 'surah_lookup', 'kts_photo_supabase'],
+  },
+  {
+    id: 'live_students',
+    label: { id: 'Daftar santri terdaftar', en: 'List registered students' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['daftar santri', 'siapa saja santri', 'semua santri', 'santri kelas vii', 'santri kelas viii', 'santri kelas ix', 'list santri', 'list students', 'all students'],
+    keywords: [
+      { term: 'daftar', weight: 2.0 },
+      { term: 'santri', weight: 2.4 },
+      { term: 'semua', weight: 1.5 },
+      { term: 'kelas', weight: 1.5 },
+    ],
+    answer: {
+      id: 'Data daftar santri sedang dimuat dari Supabase. Silakan coba sebentar lagi.',
+      en: 'The student list is still loading from Supabase. Please try again in a moment.',
+    },
+    dynamicHandler: 'live_students',
+    followUps: ['live_class_breakdown', 'live_ranking', 'live_stats'],
+  },
+  {
+    id: 'live_teachers',
+    label: { id: 'Daftar Ustadz terdaftar', en: 'List registered teachers' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['siapa ustadz', 'daftar ustadz', 'nama ustadz', 'semua ustadz', 'siapa pengajar', 'list teachers', 'who are the teachers'],
+    keywords: [
+      { term: 'ustadz', weight: 2.6 },
+      { term: 'daftar', weight: 1.9 },
+      { term: 'nama', weight: 1.4 },
+      { term: 'pengajar', weight: 1.8 },
+    ],
+    answer: {
+      id: 'Data Ustadz sedang dimuat dari Supabase. Demi keamanan, hanya nama yang ditampilkan.',
+      en: 'Teacher data is loading from Supabase. For security, only names are shown.',
+    },
+    dynamicHandler: 'live_teachers',
+    followUps: ['roles_overview', 'live_stats', 'privacy_security'],
+  },
+  {
+    id: 'live_recent_recitations',
+    label: { id: 'Setoran terbaru saat ini', en: 'Latest recitations' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['setoran terbaru', 'setoran terakhir', 'setoran hari ini', 'aktivitas setoran', 'latest recitation', 'recent recitations'],
+    keywords: [
+      { term: 'setoran', weight: 2.4 },
+      { term: 'terbaru', weight: 2.2 },
+      { term: 'terakhir', weight: 2.2 },
+      { term: 'latest', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Belum ada data setoran terbaru yang bisa ditampilkan saat ini.',
+      en: 'No recent recitation records are available right now.',
+    },
+    dynamicHandler: 'live_recent_recitations',
+    followUps: ['live_ranking', 'live_stats', 'recitation_types'],
+  },
+  {
+    id: 'live_pending_promotions',
+    label: { id: 'Pengajuan kenaikan menunggu', en: 'Pending promotion requests' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['santri pending', 'pengajuan pending', 'menunggu tinjauan', 'belum disetujui', 'pending promotion', 'siapa yang mengajukan naik'],
+    keywords: [
+      { term: 'pending', weight: 2.6 },
+      { term: 'menunggu', weight: 2.2 },
+      { term: 'ajuan', weight: 2.0 },
+      { term: 'kenaikan', weight: 1.9 },
+    ],
+    answer: {
+      id: 'Data pengajuan kenaikan semester sedang dimuat dari Supabase.',
+      en: 'Pending promotion data is loading from Supabase.',
+    },
+    dynamicHandler: 'live_pending_promotions',
+    followUps: ['promotion_flow', 'live_stats', 'live_students'],
+  },
+  {
+    id: 'live_class_breakdown',
+    label: { id: 'Sebaran santri per kelas', en: 'Students by class' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['jumlah per kelas', 'sebaran kelas', 'statistik kelas', 'berapa santri kelas', 'class breakdown', 'students per class'],
+    keywords: [
+      { term: 'kelas', weight: 2.4 },
+      { term: 'sebaran', weight: 2.2 },
+      { term: 'jumlah', weight: 1.8 },
+      { term: 'breakdown', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Ringkasan jumlah santri per kelas sedang dimuat dari Supabase.',
+      en: 'Class breakdown summary is loading from Supabase.',
+    },
+    dynamicHandler: 'live_class_breakdown',
+    followUps: ['live_students', 'live_passing_summary', 'live_stats'],
+  },
+  {
+    id: 'live_passing_summary',
+    label: { id: 'Ringkasan lulus & remedial', en: 'Passing & remedial summary' },
+    tag: { id: 'Data Live', en: 'Live Data' },
+    phrases: ['berapa yang lulus', 'santri yang lulus', 'santri remedial', 'di bawah minimal', 'perlu perbaikan', 'passing summary', 'below minimum'],
+    keywords: [
+      { term: 'lulus', weight: 2.3 },
+      { term: 'remedial', weight: 2.6 },
+      { term: 'minimal', weight: 1.9 },
+      { term: 'ringkasan', weight: 1.6 },
+    ],
+    answer: {
+      id: 'Ringkasan kelulusan santri sedang dimuat dari Supabase.',
+      en: 'Student passing summary is loading from Supabase.',
+    },
+    dynamicHandler: 'live_passing_summary',
+    followUps: ['score_formula', 'live_ranking', 'live_stats'],
+  },
+  {
+    id: 'student_lookup_guide',
+    label: { id: 'Cara cek profil santri', en: 'How to look up a student' },
+    tag: { id: 'Panduan', en: 'Guide' },
+    phrases: ['cek profil santri', 'cari nama santri', 'lihat nilai santri', 'search student'],
+    keywords: [
+      { term: 'profil', weight: 1.9 },
+      { term: 'cari', weight: 2.0 },
+      { term: 'santri', weight: 1.8 },
+    ],
+    answer: {
+      id: 'Kamu bisa langsung mengetik nama santri yang terdaftar — misalnya "siapa itu azka", "nilai wildan", atau "setoran terakhir muiz". Saya akan menampilkan data live dari Supabase secara aman.',
+      en: 'You can directly type any registered student name — for example "who is azka", "wildan score", or "muiz latest recitation". I will read live data safely from Supabase.',
+    },
+    followUps: ['live_students', 'compare_students_guide', 'live_ranking'],
+  },
+  {
+    id: 'compare_students_guide',
+    label: { id: 'Bandingkan dua santri', en: 'Compare two students' },
+    tag: { id: 'Panduan', en: 'Guide' },
+    phrases: ['bandingkan santri', 'compare students', 'cara membandingkan'],
+    keywords: [
+      { term: 'bandingkan', weight: 2.5 },
+      { term: 'compare', weight: 2.5 },
+    ],
+    answer: {
+      id: 'Tulis dua nama santri yang terdaftar, misalnya "bandingkan azka dan wildan" atau "azka vs muiz". Saya akan menampilkan perbandingan kelas, target juz, rata-rata nilai, ayat baru, dan poin Hall of Fame keduanya.',
+      en: 'Type two registered student names, for example "compare azka and wildan" or "azka vs muiz". I will show their class, target juz, average score, new verses, and Hall of Fame points side by side.',
+    },
+    followUps: ['live_ranking', 'live_students', 'hall_of_fame'],
   },
 ]
 

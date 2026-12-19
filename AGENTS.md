@@ -1,6 +1,6 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.5.0)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.6.0)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
@@ -55,3 +55,10 @@ pnpm lint
 pnpm typecheck
 pnpm build
 ```
+
+
+## Chatbot v2.6.0 Guardrails (LOCKED)
+- Keep the 8-module UNIX deterministic pipeline in `app/utils/chatbot/` (`normalize.ts`, `stemmer.ts`, `similarity.ts`, `entities.ts`, `dbResponder.ts`, `slots.ts`, `router.ts`, `typing.ts`) with ZERO LLM APIs and ZERO new npm dependencies.
+- NEVER expose `teacher.password`, recovery codes, or secrets inside `entities.ts`, `dbResponder.ts`, or `useChatbot.ts`.
+- NEVER re-enable bare-surah fuzzy matching without an explicit surah/verse cue, weak-token RRF inflation, or unrestricted `lastIntentId` memory-frame hijacking.
+- Keep `AssistantWidget.vue` minimalist with ZERO `#00d16a`/`#00a854` green boxes, ZERO `ZERO LLM` labels, and ZERO percentage confidence badges.

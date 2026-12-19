@@ -362,11 +362,11 @@
     "fabLabel": "Tanya",
     "title": "Asisten Serambi",
     "subtitle": "Panduan & info seputar website",
-    "welcome": "Halo! Saya siap membantu seputar Serambi Qur’an — pendaftaran, setoran Ziyadah & Murajaah, perhitungan nilai, foto KTS Supabase, Hall of Fame, atau cek jumlah ayat dari 114 surah.",
+    "welcome": "Halo! Saya siap membantu seputar Serambi Qur’an — profil santri & ustadz live, peringkat saat ini, setoran terbaru, kalkulator nilai, foto KTS Supabase, hingga cek jumlah ayat dari 114 surah.",
     "placeholder": "Tulis pertanyaanmu...",
     "send": "Kirim pesan",
     "reset": "Mulai ulang percakapan",
     "disambiguate": "Mungkin maksud kamu salah satu topik ini:",
-    "fallback": "Pertanyaan itu di luar cakupan data Serambi Qur’an. Coba pilih topik di bawah atau tanyakan soal setoran, nilai, foto KTS, maupun nama surah."
+    "fallback": "Pertanyaan itu di luar cakupan data Serambi Qur’an atau nama tersebut belum terdaftar. Coba tanya soal nama santri, ustadz, peringkat saat ini, setoran, foto KTS, atau nama surah."
   }
 }

@@ -362,11 +362,11 @@
     "fabLabel": "Ask",
     "title": "Serambi Assistant",
     "subtitle": "Guide & website info",
-    "welcome": "Hello! I can help with Serambi Qur’an — registration, Ziyadah & Murajaah, score calculations, Supabase ID photos, Hall of Fame, or verse counts across all 114 surahs.",
+    "welcome": "Hello! I can help with Serambi Qur’an — live student & teacher lookup, current leaderboard, latest recitations, score calculator, Supabase ID photos, and verse counts across all 114 surahs.",
     "placeholder": "Type a question...",
     "send": "Send message",
     "reset": "Reset conversation",
     "disambiguate": "Did you mean one of these topics?",
-    "fallback": "That question is outside Serambi Qur’an’s knowledge base. Try a topic below or ask about recitations, scores, ID photos, or any surah."
+    "fallback": "That question is outside Serambi Qur’an’s knowledge base or the name is not registered. Try asking about a student, teacher, current ranking, recitations, ID photos, or any surah."
   }
 }

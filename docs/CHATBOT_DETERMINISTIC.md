@@ -1,54 +1,41 @@
-# Panduan Chatbot Deterministik UNIX-Modular (v2.5.0)
+# Asisten Deterministik Serambi Qur’an (v2.6.0)
 
-Serambi Qur’an dilengkapi asisten lokal minimalis di **pojok kanan bawah** (`app/components/chatbot/AssistantWidget.vue`) tanpa kotak hijau, tanpa label teknis berlebihan, dan dilengkapi animasi **berpikir (*thinking dots*)** serta **mengetik adaptif (*chunked typewriter*)**.
+Asisten di pojok kanan bawah (`app/components/chatbot/AssistantWidget.vue`) adalah **mesin AI deterministik lokal 8-modul bergaya UNIX** — **bukan LLM**, tanpa API key, tanpa server AI eksternal, dan **0 dependency npm baru**.
 
-Mesin berjalan **100% deterministik di browser (bukan AI LLM)** — **0 dependency npm baru**, tanpa API key, tanpa biaya, dan selalu berpegang pada fakta nyata website.
-
----
-
-## 1. Arsitektur UNIX-Modular (`app/utils/chatbot/`)
-
-Setiap modul memiliki **satu tanggung jawab murni** agar mudah diuji, diperbarui, dan bebas konflik:
-
-```text
-app/utils/chatbot/
-├── normalize.ts     # Case folding, kamus slang ID/EN, compact zero-space & phonetic skeleton (an-nas/annas/anas, q->k, dh/dz->z, sh/sy->s)
-├── stemmer.ts       # Stemmer Indonesia ringan (prinsip Sastrawi) & filter stopword
-├── similarity.ts    # Damerau-Levenshtein, Jaro-Winkler, Character Trigram Jaccard & Okapi BM25
-├── slots.ts         # Ekstraktor slot Frame GUS: 114 surah (tanpa spasi + bigram + fonetik + fuzzy), angka nilai, kelas, role
-├── router.ts        # Hybrid Router: BM25 + fuzzy keyword + slot + Memory Frame + Reciprocal Rank Fusion (RRF)
-└── typing.ts        # Jeda berpikir & ritme mengetik adaptif sesuai panjang/kompleksitas jawaban (patuh prefers-reduced-motion)
-```
+Pada **v2.6.0**, mesin ini ditingkatkan besar-besaran dengan **Live Database Gazetteer & Entity Linking**, **prioritas disambiguasi Live vs Statis**, dan **abstensi ketat anti-cocoklogi** agar tidak pernah mengarang jawaban atau salah menebak seperti pada versi sebelumnya.
 
 ---
 
-## 2. Referensi Ilmiah & Teknik yang Digunakan
+## Arsitektur Pipeline 8 Modul (`app/utils/chatbot/`)
 
-1. **Jaro-Winkler Similarity** — Akurasi tinggi & latensi rendah untuk kata kunci pendek serta nama dengan awalan sama.
-2. **Damerau-Levenshtein Distance** — Menghitung tukar huruf bersebelahan (*transposition*) sebagai 1 edit.
-3. **Character Trigram Jaccard** — Tangguh menghadapi spasi hilang (*"suratalikhlas"*, *"alfatihah"*) dan typo berat.
-4. **Okapi BM25** — Pembobotan relevansi kata kunci berbasis panjang dokumen agar intent pendek tidak selalu mengalahkan intent detail.
-5. **Reciprocal Rank Fusion (RRF)** — `1 / (k + rank)` untuk menggabungkan peringkat leksikal & peringkat slot tanpa konflik skala skor.
-6. **ELIZA + GUS / Minsky Frames** — *Keyword ranking*, *slot filling* (114 surah & daftar nilai), serta *Memory Frame* untuk konteks percakapan.
-7. **Normalisasi Slang & Stemming Indonesia** — Prinsip Sastrawi & studi normalisasi teks non-formal Indonesia (*Rianto et al.*).
-
----
-
-## 3. Penanganan Tanpa Spasi & Typo Ekstrem
-
-| Input Pengguna | Terdeteksi Sebagai |
-| :--- | :--- |
-| `surat annas` / `annas` / `an nas` | **An-Nas** (#114, 6 ayat) |
-| `alfatihah` / `suratalikhlas` / `adduha` | **Al-Fatihah** (#1), **Al-Ikhlas** (#112), **Ad-Dhuha** (#93) |
-| `albaqoroh` / `almulk` / `yasin` | **Al-Baqarah** (#2, 286 ayat), **Al-Mulk** (#67, 30 ayat), **Yasin** (#36, 83 ayat) |
-| `gmn cra uplod poto kts` | **Foto KTS & Supabase Storage** |
-| `bdanya ziadah sma murojaah` | **Ziyadah vs Murajaah** |
-| `hitung nili 80 85 90` | **Kalkulator nilai** → rata-rata 85, Jayyid jiddan, Lulus |
-| `resep nasi goreng` | **Fallback jujur** (di luar cakupan website) |
+| # | Modul | Tanggung Jawab Tunggal (UNIX Philosophy) |
+|---|---|---|
+| 1 | `normalize.ts` | Normalisasi huruf, kamus slang/typo Indonesia (`syp`, `gmn`, `uplod`, `poto`, `kls`, `skrg`, `dft`, `vs`, `surt`), `toCompact()`, `toPhoneticSkeleton()` (`dh -> d`), dan `stripArabicArticle()`. |
+| 2 | `stemmer.ts` | Stemmer Indonesia ringan terinspirasi Sastrawi + pemisahan `INTERROGATIVE_WORDS` (`siapa`, `apa`, `kenapa`, `bagaimana`, `dimana`, `kapan`, `berapa`) dari token BM25 agar kata tanya tidak memicu cocoklogi. |
+| 3 | `similarity.ts` | Damerau-Levenshtein, Jaro-Winkler, Character Trigram Jaccard, BM25-IDF, dan `fuzzyTokenMatch()` ketat (tidak mengizinkan fuzzy cocoklogi pada kata pendek 4–5 huruf seperti `azka` atau `resep` vs `reset`). |
+| 4 | `entities.ts` | **Live Database Gazetteer & Entity Linker**: membaca `students` & `teachers` dari state Supabase di memori tanpa query jaringan tambahan, mendukung nama lengkap/panggilan/username/fonetik, serta menandai nama ambigu. **Privasi ketat: field `password` ustadz selalu dibuang.** |
+| 5 | `dbResponder.ts` | Generator jawaban faktual data live (ID & EN): profil santri, setoran terakhir santri, perbandingan 2 santri, profil/daftar ustadz (tanpa kredensial), daftar santri per kelas, sebaran kelas, ringkasan lulus vs remedial, pengajuan pending, setoran terbaru, Hall of Fame, Award, statistik, dan semester aktif. |
+| 6 | `slots.ts` | Ekstraksi slot Frame GUS: 114 surah Al-Qur’an (fuzzy nama pendek tanpa `al-/an-` hanya aktif bila ada sinyal `surat/surah/ayat/juz` agar `"nasi"` tidak cocok dengan `An-Nashr` dan `"kelas"` tidak cocok dengan `Al-Qalam`), angka nilai, kelas `VII/VIII/IX`, peran, `isLiveQuery`, `isCompareQuery`, dan `isFollowUpCue`. |
+| 7 | `router.ts` | Router hibrida anti-cocoklogi: `MIN_RAW_EVIDENCE = 1.25`, `DISAMBIGUATE_THRESHOLD = 0.28`, `ANSWER_THRESHOLD = 0.36`, tie-breaking berbasis `raw`, prioritas Live vs Statis saat ada sinyal temporal (`saat ini`, `sekarang`, `terbaru`, `daftar`), serta Memory Frame ketat yang hanya aktif pada kata lanjutan eksplisit (`kalau`, `terus`, `nah`, `misalnya`). |
+| 8 | `typing.ts` | Rencana animasi berpikir (`isThinking`) dan *chunked typewriter streaming* (`isTyping`) yang adaptif terhadap panjang jawaban dan menghormati `prefers-reduced-motion`. |
 
 ---
 
-## 4. Cara Menambah Pengetahuan Baru
+## Basis Pengetahuan (`app/data/chatbotKnowledge.ts`)
 
-Buka **`app/data/chatbotKnowledge.ts`** dan tambahkan 1 objek baru ke array **`CHATBOT_INTENTS`** (tanpa mengubah file `.vue` atau `router.ts`).
-Mesin `useChatbot.ts` saat ini memuat **34 intent faktual dwibahasa (ID & EN)** plus handler live store (`live_stats`, `live_ranking`, `live_award`, `live_semester`, `surah_lookup`, `score_calculator`).
+- **42 intent faktual dwibahasa (ID & EN)**, termasuk 10 handler data live (`live_stats`, `live_ranking`, `live_award`, `live_semester`, `live_students`, `live_teachers`, `live_recent_recitations`, `live_pending_promotions`, `live_class_breakdown`, `live_passing_summary`).
+- **2 handler kalkulasi & lookup:** `surah_lookup` (114 surah) dan `score_calculator` (2–3 angka nilai).
+- **Prioritas Eksekusi di `useChatbot.ts`:**
+  1. **Prioritas 0 — Live Entity Linking:** pertanyaan yang menyebut nama santri/ustadz terdaftar (`"siapa itu azka"`, `"nilai wildan"`, `"bandingkan azka dan wildan"`, `"ustadz ahmad"`).
+  2. **Prioritas 1 — Slot Eksplisit:** cek 114 surah & kalkulator nilai.
+  3. **Prioritas 2 — Hybrid Router (BM25 + Live Priority + Strict RRF).**
+  4. **Prioritas 3 — Abstensi Jujur (`fallback`):** menolak pertanyaan di luar website tanpa cocoklogi.
+
+---
+
+## Aturan UI/UX & Keamanan (LOCKED)
+
+- Tombol FAB sudut kanan bawah bulat minimalis `#001222`.
+- **Dilarang menambahkan kotak/garis hijau (`#00d16a` / `#00a854`)**, label `ZERO LLM`, atau badge persentase confidence pada widget chatbot.
+- **Dilarang menampilkan `teacher.password`**, recovery code, atau Secret Cloudflare Pages di respons chatbot mana pun.
+- Menambah topik baru cukup menambahkan entri pada `CHATBOT_INTENTS` di `app/data/chatbotKnowledge.ts`.

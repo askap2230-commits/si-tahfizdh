@@ -1,5 +1,5 @@
-// UNIX module 4/6: GUS Frame slot extraction (114 surahs with zero-space + phonetic + fuzzy matching)
-// Modul UNIX 4/6: Ekstraksi slot Frame GUS (114 surah dengan pencocokan tanpa spasi + fonetik + fuzzy)
+// UNIX module 6/8: GUS Frame slot extraction (114 surahs + temporal live/compare/follow-up cues)
+// Modul UNIX 6/8: Ekstraksi slot Frame GUS (114 surah + sinyal temporal live/perbandingan/lanjutan)
 import { SURAH_LIST, type SurahItem } from '~/data/surah'
 import type { ClassLevel, UserRole } from '~/types/serambi'
 import { stripArabicArticle, toCompact, toPhoneticSkeleton } from './normalize'
@@ -11,6 +11,9 @@ export interface ExtractedSlots {
   numbers: number[]
   classLevel: ClassLevel | null
   role: UserRole | null
+  isLiveQuery: boolean
+  isCompareQuery: boolean
+  isFollowUpCue: boolean
 }
 
 interface IndexedSurah {
@@ -22,8 +25,6 @@ interface IndexedSurah {
   barePhonetic: string
 }
 
-// Precompute canonical, compact (no-space), and phonetic representations once
-// Pra-hitung bentuk kanonik, tanpa spasi, dan fonetik satu kali untuk performa instan
 const SURAH_INDEX: readonly IndexedSurah[] = SURAH_LIST.map((item) => {
   const fullSpaced = item.name.toLowerCase().replace(/['’`]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
   const bare = stripArabicArticle(fullSpaced)
@@ -37,33 +38,39 @@ const SURAH_INDEX: readonly IndexedSurah[] = SURAH_LIST.map((item) => {
   }
 })
 
-// Generate single words, joined bigrams, and stripped query candidates (handles "surat annas", "an nas", "suratalikhlas")
-// Bentuk kandidat satu kata, gabungan bigram, dan query tanpa awalan "surat/surah"
+// Meta tokens excluded when building surah name candidates
+const SURAH_META = new Set([
+  'surat', 'surah', 'sura', 'ayat', 'berapa', 'nomor', 'cek', 'periksa', 'info', 'tentang',
+  'jumlah', 'di', 'dalam', 'alquran', 'quran', 'how', 'many', 'verses', 'in', 'siapa', 'itu',
+  'apa', 'ini', 'yang', 'adalah', 'santri', 'ustadz', 'nilai', 'progres', 'peringkat', 'daftar',
+  'kelas', 'sebaran', 'semua', 'lulus', 'pending', 'setoran', 'terbaru', 'terakhir', 'saat',
+  'sekarang', 'award', 'statistik', 'semester', 'aktif', 'rumus', 'hitung', 'bandingkan',
+])
+
 function buildSurahCandidates(normalized: string): string[] {
   const words = normalized.split(' ').filter(Boolean)
   const candidates = new Set<string>()
-
-  const nonMetaWords = words.filter(w => !['surat', 'surah', 'sura', 'ayat', 'berapa', 'nomor', 'cek', 'info', 'tentang', 'jumlah', 'di', 'dalam', 'alquran', 'quran', 'how', 'many', 'verses', 'in'].includes(w))
+  const nonMetaWords = words.filter(w => !SURAH_META.has(w))
 
   for (const w of nonMetaWords) {
     if (w.length >= 3) candidates.add(w)
   }
 
   for (let i = 0; i < words.length - 1; i++) {
+    if (SURAH_META.has(words[i]!) && SURAH_META.has(words[i + 1]!)) continue
     const pair = `${words[i]}${words[i + 1]}`
     if (pair.length >= 4) candidates.add(pair)
   }
 
-  if (nonMetaWords.length >= 2) {
+  if (nonMetaWords.length >= 2 && nonMetaWords.length <= 3) {
     candidates.add(nonMetaWords.join(''))
   }
 
   return Array.from(candidates)
 }
 
-// Match best surah from 114 canonical surahs using zero-space, phonetic, Damerau-Levenshtein, Jaro-Winkler & trigram
-// Cocokkan surah terbaik dari 114 surah memakai tanpa-spasi, fonetik, Damerau-Levenshtein, Jaro-Winkler & trigram
 function matchSurah(normalized: string): { surah: SurahItem | null, confidence: number } {
+  const hasExplicitSurahCue = /\b(surat|surah|sura|ayat|verse|verses|juz)\b/.test(normalized)
   const candidates = buildSurahCandidates(normalized)
   if (!candidates.length) return { surah: null, confidence: 0 }
 
@@ -71,7 +78,6 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
   let bestScore = 0
 
   for (const entry of SURAH_INDEX) {
-    // Direct spaced containment check | Cek frasa berspasi langsung
     if (normalized.includes(entry.fullSpaced)) {
       const score = 1.0 + entry.compact.length * 0.001
       if (score > bestScore) {
@@ -86,7 +92,6 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
       if (compactCand.length < 3) continue
       const phoneCand = toPhoneticSkeleton(compactCand)
 
-      // 1. Exact compact match (e.g. "annas" === "annas", "alfatihah" === "alfatihah")
       if (compactCand === entry.compact || phoneCand === entry.phonetic) {
         const score = 0.98 + entry.compact.length * 0.001
         if (score > bestScore) {
@@ -96,10 +101,10 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
         continue
       }
 
-      // 2. Exact bare match (e.g. "mulk" === "mulk", "baqarah" === "baqarah", "nas" === "nas")
       if (
-        (compactCand.length >= 3 && compactCand === entry.bareCompact)
-        || (phoneCand.length >= 3 && phoneCand === entry.barePhonetic)
+        (hasExplicitSurahCue || entry.bareCompact.length >= 5)
+        && ((compactCand.length >= 3 && compactCand === entry.bareCompact)
+          || (phoneCand.length >= 3 && phoneCand === entry.barePhonetic))
       ) {
         const score = 0.93 + entry.bareCompact.length * 0.001
         if (score > bestScore) {
@@ -109,7 +114,6 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
         continue
       }
 
-      // 3. Substring zero-space match (e.g. "suratalikhlas" -> "alikhlas")
       if (compactCand.length >= 5 && entry.compact.length >= 5 && (compactCand.includes(entry.compact) || entry.compact.includes(compactCand))) {
         const score = 0.87
         if (score > bestScore) {
@@ -119,19 +123,18 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
         continue
       }
 
-      // 4. Fuzzy match (Damerau-Levenshtein + Jaro-Winkler + Trigram) against phonetic & compact forms
-      const targets = [entry.phonetic, entry.barePhonetic]
+      const targets = hasExplicitSurahCue ? [entry.phonetic, entry.barePhonetic] : [entry.phonetic]
       for (const target of targets) {
         if (target.length < 4 || phoneCand.length < 4) continue
-        const lenDiff = Math.abs(phoneCand.length - target.length)
-        if (lenDiff > 2) continue
+        if (Math.abs(phoneCand.length - target.length) > 2) continue
+        if (phoneCand[0] !== target[0]) continue
 
         const dist = damerauLevenshtein(phoneCand, target)
         const maxDist = Math.max(phoneCand.length, target.length) >= 8 ? 2 : 1
         const jw = jaroWinkler(phoneCand, target)
         const tri = trigramJaccard(phoneCand, target)
 
-        if (dist <= maxDist && (jw >= 0.84 || tri >= 0.45)) {
+        if (dist <= maxDist && (jw >= 0.86 || tri >= 0.5)) {
           const score = Math.min(0.91, Math.max(jw * 0.92, tri * 0.95))
           if (score > bestScore) {
             bestScore = score
@@ -142,7 +145,7 @@ function matchSurah(normalized: string): { surah: SurahItem | null, confidence: 
     }
   }
 
-  return bestScore >= 0.78
+  return bestScore >= 0.8
     ? { surah: bestItem, confidence: Math.min(1, bestScore) }
     : { surah: null, confidence: 0 }
 }
@@ -159,8 +162,12 @@ export function extractSlots(rawInput: string, normalized: string): ExtractedSlo
   else if (/\b(kelas\s*)?(ix|9)\b/i.test(rawInput)) classLevel = 'IX'
 
   let role: UserRole | null = null
-  if (/\b(ustadz|ustad|teacher|guru)\b/.test(normalized)) role = 'teacher'
-  else if (/\b(santri|student|murid|siswa)\b/.test(normalized)) role = 'student'
+  if (/\b(ustadz|teacher)\b/.test(normalized)) role = 'teacher'
+  else if (/\b(santri|student)\b/.test(normalized)) role = 'student'
+
+  const isLiveQuery = /\b(saat ini|sekarang|teratas|terbaru|terakhir|live|hari ini|daftar|semua|siapa|berapa banyak|current|now|latest|recent|today|list|top|who)\b/.test(normalized)
+  const isCompareQuery = /\b(bandingkan|compare|versus|vs)\b/.test(normalized)
+  const isFollowUpCue = /^(kalau|klo|terus|trus|nah|jadi|berarti|misalnya|contohnya|termasuk|what about|how about|and|then)\b/.test(normalized)
 
   const { surah, confidence } = matchSurah(normalized)
 
@@ -170,5 +177,8 @@ export function extractSlots(rawInput: string, normalized: string): ExtractedSlo
     numbers,
     classLevel,
     role,
+    isLiveQuery,
+    isCompareQuery,
+    isFollowUpCue,
   }
 }

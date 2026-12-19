@@ -1,5 +1,5 @@
-// UNIX module 3/6: String similarity metrics (Damerau-Levenshtein, Jaro-Winkler, Trigram Jaccard, BM25-IDF)
-// Modul UNIX 3/6: Metrik kemiripan string (Damerau-Levenshtein, Jaro-Winkler, Trigram Jaccard, BM25-IDF)
+// UNIX module 3/8: Anti-cocoklogi string similarity metrics (Damerau-Levenshtein, Jaro-Winkler, Trigram, BM25)
+// Modul UNIX 3/8: Metrik kemiripan string anti-cocoklogi (Damerau-Levenshtein, Jaro-Winkler, Trigram, BM25)
 
 // Damerau-Levenshtein distance (adjacent transposition counts as 1 edit)
 // Jarak Damerau-Levenshtein (tukar huruf bersebelahan dihitung 1 edit)
@@ -96,28 +96,43 @@ export function trigramJaccard(a: string, b: string): number {
   return union === 0 ? 0 : intersection / union
 }
 
-// Hybrid fuzzy token match score (0..1) combining exact, substring, Damerau-Levenshtein & Jaro-Winkler
-// Skor pencocokan fuzzy hibrida (0..1) gabungan exact, substring, Damerau-Levenshtein & Jaro-Winkler
+// Strict anti-cocoklogi fuzzy token match score (0..1)
+// Skor pencocokan fuzzy ketat anti-cocoklogi (0..1)
 export function fuzzyTokenMatch(token: string, keyword: string): number {
+  if (!token || !keyword) return 0
   if (token === keyword) return 1.0
-  if (token.length >= 4 && keyword.length >= 4 && (token.includes(keyword) || keyword.includes(token))) {
+
+  // Short tokens (<= 5 chars) require exact match or extremely close prefix match — prevents "azka" matching random words
+  // Token pendek (<= 5 huruf) wajib cocok tepat atau sangat dekat — mencegah "azka" nyasar ke kata acak
+  const minLen = Math.min(token.length, keyword.length)
+  const maxLen = Math.max(token.length, keyword.length)
+  const lenRatio = minLen / maxLen
+
+  if (minLen >= 5 && lenRatio >= 0.7 && (token.includes(keyword) || keyword.includes(token))) {
     return 0.88
   }
-  if (token.length < 3 || keyword.length < 3) return 0
+
+  if (minLen < 5) return 0
+
+  // Require matching first character for fuzzy matching on medium words to reduce false positives
+  if (maxLen <= 7 && token[0] !== keyword[0]) return 0
 
   const jw = jaroWinkler(token, keyword)
-  if (jw >= 0.9) return 0.86
+  if (jw >= 0.94 && lenRatio >= 0.8) return 0.88
 
-  const maxDist = Math.max(token.length, keyword.length) >= 8 ? 2 : 1
   const dist = damerauLevenshtein(token, keyword)
-  if (dist <= maxDist) {
-    return Math.max(jw * 0.9, dist === 1 ? 0.8 : 0.66)
+  if (maxLen >= 6 && maxLen <= 8 && dist <= 1 && jw >= 0.84) {
+    return Math.max(jw * 0.9, 0.8)
+  }
+  if (maxLen >= 9 && dist <= 2 && jw >= 0.82) {
+    return Math.max(jw * 0.88, 0.76)
   }
 
-  if (token.length >= 5 && keyword.length >= 5) {
+  if (minLen >= 6) {
     const tri = trigramJaccard(token, keyword)
-    if (tri >= 0.55) return tri * 0.82
+    if (tri >= 0.62) return tri * 0.82
   }
+
   return 0
 }
 

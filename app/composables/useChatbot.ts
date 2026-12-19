@@ -1,5 +1,5 @@
-// Thin reactive chatbot orchestrator connecting UNIX-modular engine, live store & adaptive typing animation
-// Orkestrator reaktif tipis penghubung engine UNIX-modular, data live & animasi mengetik adaptif
+// Thin reactive chatbot orchestrator connecting 8-module UNIX engine, live DB entity linking & adaptive typing
+// Orkestrator reaktif tipis penghubung engine UNIX 8-modul, entity linking DB live & animasi mengetik adaptif
 import {
   CHATBOT_INTENTS,
   CHATBOT_STARTER_IDS,
@@ -7,6 +7,23 @@ import {
 } from '~/data/chatbotKnowledge'
 import { normalizeText } from '~/utils/chatbot/normalize'
 import { tokenize } from '~/utils/chatbot/stemmer'
+import { linkLiveEntities } from '~/utils/chatbot/entities'
+import {
+  answerClassBreakdown,
+  answerLiveAward,
+  answerLiveRanking,
+  answerLiveSemester,
+  answerLiveStats,
+  answerPassingSummary,
+  answerPendingPromotions,
+  answerRecentRecitations,
+  answerStudentComparison,
+  answerStudentList,
+  answerStudentProfile,
+  answerTeacherList,
+  answerTeacherProfile,
+  type LiveDbContext,
+} from '~/utils/chatbot/dbResponder'
 import { extractSlots, type ExtractedSlots } from '~/utils/chatbot/slots'
 import { routeIntent } from '~/utils/chatbot/router'
 import { computeTypingPlan, prefersReducedMotion } from '~/utils/chatbot/typing'
@@ -47,6 +64,26 @@ export function useChatbot() {
 
   const lang = computed<'id' | 'en'>(() => (locale.value === 'en' ? 'en' : 'id'))
   const minScore = computed(() => Number(config.public.minPassingScore || 75))
+
+  function getDbContext(): LiveDbContext {
+    return {
+      isLoaded: store.isLoaded.value,
+      isLoading: store.isLoading.value,
+      hasError: store.hasConnectionError.value,
+      students: store.statsList.value,
+      rankingList: store.rankingList.value,
+      awardStudent: store.awardStudent.value
+        ? store.statsList.value.find(s => s.id === store.awardStudent.value?.id) ?? null
+        : null,
+      // Strictly strip password before passing teachers into chatbot context
+      // Hapus password sebelum data ustadz masuk ke konteks chatbot
+      teachers: store.teachers.value.map(tr => ({ name: tr.name, username: tr.username })),
+      recitations: store.recitations.value,
+      activeSemester: store.settings.value.activeSemester,
+      minScore: minScore.value,
+      lang: lang.value,
+    }
+  }
 
   function clearTimers(): void {
     if (activeTimer) {
@@ -119,6 +156,7 @@ export function useChatbot() {
 
   function resolveDynamicAnswer(intent: ChatbotIntent, slots: ExtractedSlots): string | null {
     const isEn = lang.value === 'en'
+    const ctx = getDbContext()
 
     switch (intent.dynamicHandler) {
       case 'surah_lookup': {
@@ -141,47 +179,46 @@ export function useChatbot() {
           : `Dari nilai (${nums.join(', ')}), rata-rata bulatnya adalah ${avg} — predikat ${predicate} (${passed ? `Lulus ≥ ${minScore.value}` : `Di bawah minimal ${minScore.value}`}).`
       }
 
-      case 'live_stats': {
-        if (!store.isLoaded.value) return null
-        const totalStudents = store.students.value.length
-        const totalRecitations = store.recitations.value.length
-        const pendingCount = store.students.value.filter(s => s.promotionStatus === 'pending').length
-        const activeSem = store.settings.value.activeSemester || (isEn ? 'not set' : 'belum diatur')
-        return isEn
-          ? `Live data: ${totalStudents} students, ${totalRecitations} recitation records, ${pendingCount} pending promotion requests, and active semester: ${activeSem}.`
-          : `Data live saat ini: ${totalStudents} santri terdaftar, ${totalRecitations} setoran tercatat, ${pendingCount} pengajuan kenaikan menunggu, dan semester aktif: ${activeSem}.`
-      }
+      case 'live_stats':
+        return answerLiveStats(ctx)
 
-      case 'live_ranking': {
-        const top = store.rankingList.value.slice(0, 3)
-        if (!top.length) return null
-        const lines = top.map((s, idx) =>
-          `${idx + 1}. ${s.name} (${s.rankingPoints.toFixed(1)} pts · avg ${s.averageScore}, ${s.newVerses} ${isEn ? 'new verses' : 'ayat baru'})`,
-        )
-        return isEn
-          ? `Current Hall of Fame top ${top.length}:\n${lines.join('\n')}`
-          : `Peringkat Hall of Fame teratas:\n${lines.join('\n')}`
-      }
+      case 'live_ranking':
+        return answerLiveRanking(ctx)
 
-      case 'live_award': {
-        const award = store.awardStudent.value
-        if (!award) return null
-        return isEn
-          ? `Current Award recipient: ${award.name} (Class ${award.className}, Target Juz ${award.targetJuz}).`
-          : `Penerima Award saat ini: ${award.name} (Kelas ${award.className}, Target Juz ${award.targetJuz}).`
-      }
+      case 'live_award':
+        return answerLiveAward(ctx)
 
-      case 'live_semester': {
-        const sem = store.settings.value.activeSemester
-        if (!sem) return null
-        return isEn
-          ? `The active semester is ${sem}.`
-          : `Semester aktif saat ini adalah ${sem}.`
-      }
+      case 'live_semester':
+        return answerLiveSemester(ctx)
+
+      case 'live_students':
+        return answerStudentList(ctx, slots.classLevel)
+
+      case 'live_teachers':
+        return answerTeacherList(ctx)
+
+      case 'live_recent_recitations':
+        return answerRecentRecitations(ctx)
+
+      case 'live_pending_promotions':
+        return answerPendingPromotions(ctx)
+
+      case 'live_class_breakdown':
+        return answerClassBreakdown(ctx)
+
+      case 'live_passing_summary':
+        return answerPassingSummary(ctx)
 
       default:
         return null
     }
+  }
+
+  function followUpChips(intent: ChatbotIntent): ChatbotChip[] {
+    return (intent.followUps || [])
+      .map(id => CHATBOT_INTENTS.find(i => i.id === id))
+      .filter((i): i is ChatbotIntent => Boolean(i))
+      .map(makeChipFromIntent)
   }
 
   // Compute final response payload synchronously & deterministically
@@ -190,22 +227,88 @@ export function useChatbot() {
     const normalized = normalizeText(rawInput)
     const tokens = tokenize(normalized, true)
     const slots = extractSlots(rawInput, normalized)
+    const ctx = getDbContext()
+    const isEn = lang.value === 'en'
 
     if (forcedIntentId) {
       const forced = CHATBOT_INTENTS.find(i => i.id === forcedIntentId)
       if (forced) {
         lastIntentId.value = forced.id
         const dynamicText = resolveDynamicAnswer(forced, slots)
-        const followUps = (forced.followUps || [])
-          .map(id => CHATBOT_INTENTS.find(i => i.id === id))
-          .filter((i): i is ChatbotIntent => Boolean(i))
-          .map(makeChipFromIntent)
         return {
           sender: 'bot',
           text: dynamicText || forced.answer[lang.value],
           tag: forced.tag[lang.value],
           mode: 'answer',
-          chips: followUps,
+          chips: followUpChips(forced),
+        }
+      }
+    }
+
+    // Priority 0: Live Database Entity Linking (e.g. "siapa itu azka", "nilai wildan", "bandingkan azka dan wildan")
+    // Prioritas 0: Entity Linking Database Live (misal "siapa itu azka", "nilai wildan", "bandingkan azka dan wildan")
+    if (ctx.isLoaded) {
+      const linked = linkLiveEntities(normalized, store.statsList.value, store.teachers.value)
+
+      // Compare two students side-by-side
+      if (slots.isCompareQuery && linked.students.length >= 2) {
+        lastIntentId.value = 'live_ranking'
+        return {
+          sender: 'bot',
+          text: answerStudentComparison(ctx, linked.students[0]!.entity, linked.students[1]!.entity),
+          tag: isEn ? 'Live Data' : 'Data Live',
+          mode: 'answer',
+          chips: [
+            { id: 'live_ranking', label: isEn ? 'Current leaderboard' : 'Peringkat saat ini', prompt: isEn ? 'current ranking' : 'peringkat saat ini' },
+            { id: 'live_stats', label: isEn ? 'Live statistics' : 'Statistik data live', prompt: isEn ? 'live stats' : 'statistik data live' },
+          ],
+        }
+      }
+
+      // Ambiguous student name -> ask user which one
+      if (linked.isAmbiguousStudent) {
+        return {
+          sender: 'bot',
+          text: isEn
+            ? 'I found more than one student with a similar name. Which one do you mean?'
+            : 'Saya menemukan beberapa santri dengan nama yang mirip. Maksudmu yang mana?',
+          tag: isEn ? 'Clarify' : 'Klarifikasi',
+          mode: 'disambiguate',
+          chips: linked.students.slice(0, 3).map(m => ({
+            id: `student:${m.entity.id}`,
+            label: `${m.entity.name} (${isEn ? 'Class' : 'Kelas'} ${m.entity.className})`,
+            prompt: `${isEn ? 'who is' : 'siapa itu'} ${m.entity.name}`,
+          })),
+        }
+      }
+
+      // Direct teacher match (never leaks password)
+      if (linked.teachers.length > 0 && (!linked.students.length || linked.teachers[0]!.score > linked.students[0]!.score || slots.role === 'teacher')) {
+        lastIntentId.value = 'live_teachers'
+        return {
+          sender: 'bot',
+          text: answerTeacherProfile(ctx, linked.teachers[0]!.entity),
+          tag: isEn ? 'Live Data' : 'Data Live',
+          mode: 'answer',
+          chips: [
+            { id: 'live_teachers', label: isEn ? 'All teachers' : 'Daftar Ustadz', prompt: isEn ? 'list teachers' : 'daftar ustadz' },
+            { id: 'privacy_security', label: isEn ? 'Privacy & security' : 'Privasi & keamanan', prompt: isEn ? 'privacy security' : 'privasi keamanan' },
+          ],
+        }
+      }
+
+      // Direct student profile match (skip if query strongly looks like a surah lookup)
+      if (linked.students.length > 0 && !(slots.surah && slots.surahConfidence >= 0.92 && /\b(surat|surah|ayat|verse)\b/.test(normalized))) {
+        lastIntentId.value = 'live_students'
+        return {
+          sender: 'bot',
+          text: answerStudentProfile(ctx, linked.students[0]!.entity, normalized),
+          tag: isEn ? 'Live Data' : 'Data Live',
+          mode: 'answer',
+          chips: [
+            { id: 'live_ranking', label: isEn ? 'Current leaderboard' : 'Peringkat saat ini', prompt: isEn ? 'current ranking' : 'peringkat saat ini' },
+            { id: 'live_students', label: isEn ? 'All students' : 'Daftar santri', prompt: isEn ? 'list students' : 'daftar santri' },
+          ],
         }
       }
     }
@@ -216,17 +319,12 @@ export function useChatbot() {
       const intent = decision.top.intent
       lastIntentId.value = intent.id
       const dynamicText = resolveDynamicAnswer(intent, slots)
-      const followUps = (intent.followUps || [])
-        .map(id => CHATBOT_INTENTS.find(i => i.id === id))
-        .filter((i): i is ChatbotIntent => Boolean(i))
-        .map(makeChipFromIntent)
-
       return {
         sender: 'bot',
         text: dynamicText || intent.answer[lang.value],
         tag: intent.tag[lang.value],
         mode: 'answer',
-        chips: followUps,
+        chips: followUpChips(intent),
       }
     }
 
@@ -234,7 +332,7 @@ export function useChatbot() {
       return {
         sender: 'bot',
         text: t('chatbot.disambiguate'),
-        tag: lang.value === 'en' ? 'Clarify' : 'Klarifikasi',
+        tag: isEn ? 'Clarify' : 'Klarifikasi',
         mode: 'disambiguate',
         chips: decision.candidates.map(c => makeChipFromIntent(c.intent)),
       }
@@ -243,14 +341,12 @@ export function useChatbot() {
     return {
       sender: 'bot',
       text: t('chatbot.fallback'),
-      tag: lang.value === 'en' ? 'Info' : 'Info',
+      tag: isEn ? 'Info' : 'Info',
       mode: 'fallback',
       chips: getStarterChips(),
     }
   }
 
-  // Deliver reply with adaptive thinking dots & smooth chunked typewriter animation
-  // Kirim balasan dengan animasi berpikir & mengetik halus yang adaptif
   function deliverWithAnimation(queryText: string, reply: Omit<ChatbotMessage, 'id'>): void {
     flushStreaming()
     const myToken = runToken.value
@@ -322,7 +418,8 @@ export function useChatbot() {
     flushStreaming()
 
     messages.value.push({ id: nextId(), sender: 'user', text: chip.prompt })
-    const reply = buildReply(chip.prompt, chip.id)
+    const forced = chip.id.startsWith('student:') ? undefined : chip.id
+    const reply = buildReply(chip.prompt, forced)
     deliverWithAnimation(chip.prompt, reply)
   }
 

@@ -1,5 +1,12 @@
-// UNIX module 2/6: Lightweight Sastrawi-inspired Indonesian stemmer & stopword filter
-// Modul UNIX 2/6: Stemmer Indonesia ringan terinspirasi Sastrawi & filter stopword
+// UNIX module 2/8: Lightweight Sastrawi-inspired Indonesian stemmer, stopwords & interrogatives
+// Modul UNIX 2/8: Stemmer Indonesia ringan terinspirasi Sastrawi, stopword & kata tanya
+
+// Interrogative words excluded from BM25 lexical matching to prevent false matches ("siapa itu azka" != KTS)
+// Kata tanya dikecualikan dari scoring BM25 agar tidak memicu cocoklogi palsu ("siapa itu azka" != KTS)
+export const INTERROGATIVE_WORDS = new Set([
+  'siapa', 'apa', 'mengapa', 'kenapa', 'bagaimana', 'dimana', 'kapan', 'berapa', 'mana',
+  'who', 'what', 'why', 'how', 'where', 'when', 'which',
+])
 
 // Low-signal stopwords kept out of BM25/keyword scoring
 // Stopword ber-sinyal rendah yang dikecualikan dari skor BM25/kata kunci
@@ -8,7 +15,9 @@ const STOPWORDS = new Set([
   'ya', 'yah', 'sih', 'dong', 'nih', 'deh', 'kok', 'kan', 'pun', 'juga', 'atau', 'bisa',
   'saya', 'kamu', 'anda', 'kita', 'kami', 'mau', 'ingin', 'tanya', 'tolong', 'mohon',
   'kah', 'lah', 'min', 'admin', 'bot', 'kak', 'bang', 'mas', 'mbak', 'nya', 'yaa',
-  'the', 'is', 'are', 'to', 'of', 'for', 'in', 'on', 'at', 'a', 'an', 'and', 'or', 'please', 'can', 'i', 'me', 'my',
+  'disini', 'sini', 'situ', 'saja', 'aja', 'dong', 'banget', 'bgt', 'iya', 'ya',
+  'the', 'is', 'are', 'was', 'were', 'to', 'of', 'for', 'in', 'on', 'at', 'a', 'an', 'and', 'or', 'please', 'can', 'i', 'me', 'my', 'here', 'about', 'tell',
+  ...INTERROGATIVE_WORDS,
 ])
 
 // Strip common Indonesian particles, prefixes, and suffixes while preserving short roots
@@ -45,8 +54,8 @@ export function stemToken(token: string): string {
   return w.length >= 3 ? w : token
 }
 
-// Tokenize normalized text into stemmed root tokens
-// Pecah teks normal menjadi daftar token akar kata
+// Tokenize normalized text into stemmed content tokens
+// Pecah teks normal menjadi daftar token akar kata konten
 export function tokenize(normalized: string, dropStopwords = true): string[] {
   if (!normalized) return []
   return normalized

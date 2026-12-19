@@ -1,5 +1,5 @@
-// UNIX module 1/6: Text normalization, Indonesian slang lexicon & phonetic folding
-// Modul UNIX 1/6: Normalisasi teks, kamus slang Indonesia & pelipatan fonetik
+// UNIX module 1/8: Text normalization, Indonesian slang lexicon & phonetic folding
+// Modul UNIX 1/8: Normalisasi teks, kamus slang Indonesia & pelipatan fonetik
 
 // Informal Indonesian chat slang, abbreviations & common typos
 // Slang, singkatan & typo umum chat Bahasa Indonesia
@@ -22,6 +22,8 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   syp: 'siapa',
   sapa: 'siapa',
   spa: 'siapa',
+  sp: 'siapa',
+  siapakah: 'siapa',
   apaan: 'apa',
   ap: 'apa',
   // Pronouns & negations | Kata ganti & negasi
@@ -82,6 +84,28 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   kluar: 'keluar',
   logot: 'logout',
   signout: 'logout',
+  // Live database & comparison cues | Sinyal database live & perbandingan
+  dft: 'daftar',
+  list: 'daftar',
+  smua: 'semua',
+  semuanya: 'semua',
+  trkhr: 'terakhir',
+  trbru: 'terbaru',
+  bnyk: 'banyak',
+  jml: 'jumlah',
+  total: 'jumlah',
+  banding: 'bandingkan',
+  perbandingan: 'bandingkan',
+  komparasi: 'bandingkan',
+  vs: 'bandingkan',
+  skrg: 'sekarang',
+  skrang: 'sekarang',
+  skg: 'sekarang',
+  kini: 'sekarang',
+  terkini: 'sekarang',
+  kls: 'kelas',
+  remed: 'remedial',
+  remidi: 'remedial',
   // Domain abbreviations & common typos | Singkatan & typo domain Serambi Qur'an
   kts: 'kartu tanda santri',
   idcard: 'kartu tanda santri',
@@ -89,6 +113,8 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   ustad: 'ustadz',
   ustd: 'ustadz',
   guru: 'ustadz',
+  pengajar: 'ustadz',
+  pembimbing: 'ustadz',
   murid: 'santri',
   siswa: 'santri',
   snt: 'santri',
@@ -105,6 +131,7 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   pp: 'foto',
   avatar: 'foto',
   profil: 'profil',
+  profile: 'profil',
   pw: 'password',
   pass: 'password',
   sandi: 'password',
@@ -121,6 +148,7 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   peringkt: 'peringkat',
   juara: 'peringkat',
   leaderboard: 'peringkat',
+  klasemen: 'peringkat',
   bhs: 'bahasa',
   eng: 'english',
   indo: 'indonesia',
@@ -135,6 +163,7 @@ const SLANG_MAP: Readonly<Record<string, string>> = {
   bda: 'beda',
   sura: 'surah',
   srt: 'surah',
+  surt: 'surah',
   juzama: 'juz amma',
   pendek: 'pendek',
   supabse: 'supabase',

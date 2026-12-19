@@ -1,4 +1,4 @@
-# Arsitektur Proyek Nuxt 4 (v2.5.0)
+# Arsitektur Proyek Nuxt 4 (v2.6.0)
 
 ## 1. Struktur Direktori
 
@@ -31,7 +31,7 @@ app/
 │   └── useAppToast.ts           # Notifikasi ringan
 ├── data/
 │   ├── surah.ts                 # 114 surah, jumlah ayat, kelas VII-IX
-│   └── chatbotKnowledge.ts      # 34 intent deklaratif chatbot (EN/ID)
+│   └── chatbotKnowledge.ts      # 42 intent deklaratif chatbot (EN/ID)
 ├── layouts/                     # default.vue & dashboard.vue
 ├── pages/
 │   ├── index.vue                # Landing page (prerendered)
@@ -49,7 +49,7 @@ app/
     └── chatbot/                 # Engine UNIX-modular (normalize, stemmer, similarity, slots, router, typing)
 ```
 
-## 2. Modul & Dependensi Ramping (v2.5.0)
+## 2. Modul & Dependensi Ramping (v2.6.0)
 
 - **`@nuxt/ui` v4:** Secara otomatis mendaftarkan & mengelola `@nuxt/fonts` dan `@nuxt/icon` melalui `moduleDependencies` sehingga tidak ada duplikasi paket top-level.
 - **`@iconify-json/lucide`:** Bundle ikon `i-lucide-*` secara offline saat build tanpa memanggil API eksternal.
