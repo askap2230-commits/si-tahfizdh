@@ -14,7 +14,7 @@ Proyek ini sudah dikonfigurasi dengan **Nitro preset `cloudflare-pages`**, **`pn
 | **Production branch** | `main` |
 | **Framework preset** | `Nuxt.js` (atau `None`) |
 | **Build command** | `pnpm build` |
-| **Build output directory** | `.output/public` |
+| **Build output directory** | `dist` |
 
 5. Tambahkan **Environment variables**:
 
@@ -36,5 +36,5 @@ Proyek ini sudah dikonfigurasi dengan **Nitro preset `cloudflare-pages`**, **`pn
   1. Pastikan `package.json` memakai `"packageManager": "pnpm@10.28.0"` (atau lebih baru).
   2. Hapus `node_modules` & `pnpm-lock.yaml` lama yang sempat macet, lalu jalankan `pnpm install` ulang di lokal.
   3. Commit & push `pnpm-lock.yaml` baru ke GitHub agar Cloudflare Pages langsung memasang paket secara instan tanpa resolusi ulang.
-  4. Jika memakai `wrangler.toml`, pastikan `pages_build_output_dir = "./.output/public"` (bukan `./dist`).
+  4. Jika memakai `wrangler.toml`, pastikan `pages_build_output_dir = "./dist"` (bukan `./.output/public` — Nitro `2.14` preset `cloudflare-pages` menghasilkan folder `dist`).
 - Untuk migrasi masa depan ke Cloudflare Workers, cukup ubah `nitro.preset` menjadi `'cloudflare-module'` di `nuxt.config.ts`.

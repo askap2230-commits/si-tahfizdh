@@ -1,4 +1,4 @@
-# Arsitektur Proyek Nuxt 4 (v2.2)
+# Arsitektur Proyek Nuxt 4 (v2.2.1)
 
 ## 1. Struktur Direktori
 
@@ -45,7 +45,7 @@ app/
     └── supabaseMapper.ts        # Adapter tunggal DB Indonesia ↔ model English
 ```
 
-## 2. Modul & Dependensi Ramping (v2.2)
+## 2. Modul & Dependensi Ramping (v2.2.1)
 
 - **`@nuxt/ui` v4:** Secara otomatis mendaftarkan & mengelola `@nuxt/fonts` dan `@nuxt/icon` melalui `moduleDependencies` sehingga tidak ada duplikasi paket top-level.
 - **`@iconify-json/lucide`:** Bundle ikon `i-lucide-*` secara offline saat build tanpa memanggil API eksternal.
@@ -64,5 +64,5 @@ Agar seluruh kode aplikasi memakai sintaks English profesional **tanpa merusak t
 
 - **`Lazy*` Code Splitting:** Komponen *below-the-fold* dan modal interaktif (`LazyLandingPlatformShowcase`, `LazyLandingRoleSplitAccordion`, `LazyLandingLedgerMetrics`, `LazyLandingFeatureBento`, `LazyLandingFinalCtaBanner`, `LazyAuthModal`, `LazyDashboardStudentCardModal`, `LazyDashboardHallOfFamePanel`, `LazyUiConfirmDialog`) dimuat hanya saat dibutuhkan.
 - **Native `<img>` & WebP:** Gambar hero memakai `public/images/serambi-hero.webp` dengan `loading="eager"`, `decoding="async"`, `fetchpriority="high"`, `width="1080"`, dan `height="608"`, sementara foto KTS memakai `loading="lazy"` + `decoding="async"` dan kompresi WebP `320×320`.
-- **Route Rules & Cloudflare Pages:** `/` diprerender statis (`prerender: true`); `/login` dan `/dashboard/**` berjalan client-side (`ssr: false`) agar bebas mismatch hydration. Output build berada di `.output/public`.
+- **Route Rules & Cloudflare Pages:** `/` diprerender statis (`prerender: true`); `/login` dan `/dashboard/**` berjalan client-side (`ssr: false`) agar bebas mismatch hydration. Output build Nitro `2.14` (`cloudflare-pages`) berada di `dist`.
 - **Anti-Lag:** Tanpa `backdrop-filter: blur()` berlapis, tanpa animasi partikel DOM, dan mematuhi `prefers-reduced-motion`.

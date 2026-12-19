@@ -1,16 +1,16 @@
-# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.2)
+# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.2.1)
 
 Platform pencatatan setoran, evaluasi tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk **Pondok Serambi Qur’an, Kabupaten Bogor**.
 
 Dibangun ulang dengan standar **Nuxt 4**, **100% English Code Syntax + Komentar Dwibahasa (EN | ID)**, multi-bahasa resmi **`@nuxtjs/i18n` v10**, aset **WebP**, **Lazy Loading Nuxt 4 (`Lazy*`)**, **`pnpm@10.28.0`**, dan desain **Swiss-editorial / Enterprise Precision** inspirasi **`https://www.adyen.com/`** — cepat, responsif, anti-lag, dan bebas *AI slop*.
 
-## Perbaikan Utama v2.2 (Anti-Stuck Build & Install)
+## Perbaikan Utama v2.2.1 (Anti-Stuck Build & Install)
 
 - **Bebas Deadlock `pnpm` (`pnpm/pnpm#9673`):** Upgrade `packageManager` dari `pnpm@10.12.1` (yang memiliki bug deadlock di `resolvePeers.ts`) ke **`pnpm@10.28.0`**, plus `pnpm.onlyBuiltDependencies` untuk mencegah error `ERR_PNPM_IGNORED_BUILDS`.
 - **Dependensi Ramping & Cepat:** Menghapus `@nuxt/fonts` & `@nuxt/icon` duplikat (sudah otomatis dikelola `@nuxt/ui` v4), menghapus `@nuxt/image` (diganti native `<img>` WebP statis), dan menghapus `@nuxt/devtools` dari `devDependencies`.
 - **Ikon Offline Deterministik:** Menambahkan `@iconify-json/lucide` agar ikon `i-lucide-*` ter-bundle lokal tanpa fetch API saat build.
 - **ESLint v10 & `.npmrc` Deterministik:** Upgrade dari `eslint@9` (deprecated) ke **ESLint v10** (Node `>=22.13.0`) dan menghapus `auto-install-peers=true` di `.npmrc`.
-- **Output Cloudflare Pages Benar:** Memperbaiki `wrangler.toml` → `pages_build_output_dir = "./.output/public"`.
+- **Output Cloudflare Pages Benar:** Memperbaiki `wrangler.toml` → `pages_build_output_dir = "./dist"` (sesuai output resmi Nitro `2.14` `cloudflare-pages`).
 
 ## Stack Teknologi
 
@@ -19,7 +19,7 @@ Dibangun ulang dengan standar **Nuxt 4**, **100% English Code Syntax + Komentar 
 - **Modul Resmi Nuxt:** `@nuxt/ui` (v4, termasuk `@nuxt/fonts` & `@nuxt/icon`), **`@nuxtjs/i18n` (v10)**, `@nuxt/eslint` (ESLint v10)
 - **Ikon Offline:** `@iconify-json/lucide`
 - **Database:** Supabase (`@supabase/supabase-js`)
-- **Deployment Target:** Cloudflare Pages (Nitro preset `cloudflare-pages`, output `.output/public`)
+- **Deployment Target:** Cloudflare Pages (Nitro preset `cloudflare-pages`, output `dist`)
 
 ## Quick Start (Lokal)
 
@@ -34,7 +34,7 @@ pnpm dev
 | Perintah | Fungsi |
 | :--- | :--- |
 | `pnpm dev` | Server development lokal (`http://localhost:3000`) |
-| `pnpm build` | Build produksi Cloudflare Pages (output: `.output/public`) |
+| `pnpm build` | Build produksi Cloudflare Pages (output: `dist`) |
 | `pnpm generate` | Pre-render situs statis |
 | `pnpm preview` | Pratinjau build secara lokal |
 | `pnpm lint` | Pemeriksaan ESLint v10 |

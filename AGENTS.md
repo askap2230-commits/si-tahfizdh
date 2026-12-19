@@ -1,6 +1,6 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.2)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.2.1)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
@@ -20,7 +20,7 @@ File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Goo
 - **WAJIB** pertahankan **`@iconify-json/lucide`** di `devDependencies` agar ikon `i-lucide-*` ter-bundle offline tanpa request API saat build.
 - **WAJIB** pertahankan **ESLint v10** (*flat config* `eslint.config.mjs`) dan `engines.node >= 22.13.0`.
 - **WAJIB** pertahankan `pnpm.onlyBuiltDependencies` di `package.json` dan jangan aktifkan kembali `auto-install-peers=true` di `.npmrc`.
-- **WAJIB** pertahankan `pages_build_output_dir = "./.output/public"` di `wrangler.toml` (JANGAN ubah kembali ke `./dist`).
+- **WAJIB** pertahankan `pages_build_output_dir = "./dist"` di `wrangler.toml` (JANGAN ubah ke `./.output/public` — Nitro `2.14` preset `cloudflare-pages` menulis output ke `dist`).
 
 ## 3. Sistem Multi-Bahasa (`@nuxtjs/i18n` v10)
 
