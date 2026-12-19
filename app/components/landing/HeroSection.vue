@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Full-bleed dark hero using local optimized WebP asset & eager priority loading
-// Hero gelap full-bleed memakai aset WebP lokal teroptimasi dengan loading prioritas eager
+// Full-bleed dark hero using static pre-optimized WebP asset & eager priority loading
+// Hero gelap full-bleed memakai aset WebP statis teroptimasi dengan loading prioritas eager
 import type { UserRole } from '~/types/serambi'
 
 const emit = defineEmits<{ openAuth: [role?: UserRole] }>()
@@ -18,7 +18,7 @@ const tickerItems = computed(() => [
 
 <template>
   <section class="relative flex min-h-[92vh] flex-col justify-between overflow-hidden bg-[#001222] text-white">
-    <NuxtImg
+    <img
       src="/images/serambi-hero.webp"
       :alt="t('hero.imageAlt')"
       width="1080"
@@ -27,7 +27,7 @@ const tickerItems = computed(() => [
       loading="eager"
       fetchpriority="high"
       decoding="async"
-    />
+    >
     <div class="absolute inset-0 bg-[#001222]/65" />
 
     <div class="h-[72px] shrink-0" />

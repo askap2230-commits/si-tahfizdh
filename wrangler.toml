@@ -1,8 +1,10 @@
-# Optional Wrangler configuration for Cloudflare Pages
-# Konfigurasi Wrangler opsional untuk Cloudflare Pages
+# Cloudflare Pages Wrangler configuration for Nuxt 4 (nitro.preset = "cloudflare-pages")
+# Konfigurasi Wrangler Cloudflare Pages untuk Nuxt 4 (nitro.preset = "cloudflare-pages")
+# IMPORTANT: Do NOT change pages_build_output_dir back to "./dist" when using `pnpm build`!
+# PENTING: JANGAN ubah pages_build_output_dir kembali ke "./dist" saat memakai `pnpm build`!
 name = "serambi-quran"
 compatibility_date = "2026-11-01"
-pages_build_output_dir = "./dist"
+pages_build_output_dir = "./.output/public"
 
 [vars]
 NODE_VERSION = "22"

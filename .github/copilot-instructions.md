@@ -1,9 +1,11 @@
-# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.1)
+# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.2)
 
-- Use **100% English code syntax** (types, variables, functions, props, emits, routes).
-- Include **bilingual comments (`// English | Indonesia`)** for key logic and modules.
-- Always use **`pnpm`** and official Nuxt 4 modules (`@nuxt/ui`, `@nuxtjs/i18n`, `@nuxt/image`, `@nuxt/fonts`, `@nuxt/icon`, `@nuxt/eslint`).
+- Keep **`packageManager: "pnpm@10.28.0"`** (never downgrade to `9.13.2`–`10.12.1`, which triggers deadlock `pnpm/pnpm#9673`).
+- Keep dependencies minimal: do **not** re-add `@nuxt/fonts`, `@nuxt/icon` (`@nuxt/ui` v4 registers them automatically), `@nuxt/image`, or `@nuxt/devtools`. Keep `@iconify-json/lucide` for offline icon bundling and **ESLint v10**.
+- Do **not** add `auto-install-peers=true` to `.npmrc`. Keep `pnpm.onlyBuiltDependencies` in `package.json`.
+- Keep `pages_build_output_dir = "./.output/public"` in `wrangler.toml` (never `./dist` for `pnpm build`).
+- Use **100% English code syntax** (types, variables, functions, props, emits, routes) and **bilingual comments (`// English | Indonesia`)**.
 - Never hardcode UI strings; add matching keys to both `i18n/locales/id.json` and `i18n/locales/en.json`.
 - Keep legacy Supabase schema mapping isolated inside `app/utils/supabaseMapper.ts`.
-- Use **WebP** images, `<NuxtImg>`, and `Lazy*` Nuxt components for performance.
+- Use **WebP** images with native `<img>` and `Lazy*` Nuxt components for performance.
 - Maintain the Adyen-inspired design (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, hairline borders). Avoid AI slop (no heavy blur, neon gradients, or emoji clutter).

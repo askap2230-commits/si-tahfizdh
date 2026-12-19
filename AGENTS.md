@@ -1,6 +1,6 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.1)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.2)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
@@ -10,25 +10,37 @@ File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Goo
 4. **Adapter Supabase Terkunci:** DILARANG mengubah nama tabel/kolom Supabase (`santri`, `ustadz`, `setoran`, `award`, `pengaturan`, `user_name`, `santri_id`, `semester_aktif`). Semua pemetaan hanya boleh dilakukan di **`app/utils/supabaseMapper.ts`**.
 5. **Kompatibilitas Storage & Route Lama:** Pertahankan kunci `serambi-sess-v3`, `foto_<id>`, dan file redirect `app/pages/dashboard/ustadz.vue` & `santri.vue`.
 
-## 2. Sistem Multi-Bahasa (`@nuxtjs/i18n` v10)
+## 2. Hard Build & Dependency Guardrails (ANTI-STUCK / ANTI-REGRESSION)
+
+- **DILARANG** downgrade atau mem-pin `packageManager` ke **`pnpm@9.13.2`–`pnpm@10.12.1`** karena bug deadlock resmi **`pnpm/pnpm#9673`** (`resolvePeers.ts` hang permanen di `Progress: resolved ..., added 0`). Pertahankan **`pnpm@10.28.0`** atau lebih baru yang sudah lolos pengujian.
+- **DILARANG** menambahkan ulang dependensi ganda/tidak perlu ke `package.json` atau `nuxt.config.ts`:
+  - `@nuxt/fonts` & `@nuxt/icon` sudah otomatis dikelola oleh `@nuxt/ui` v4 via `moduleDependencies`.
+  - `@nuxt/image` tidak dipakai (aset WebP sudah dioptimasi statis di `public/images/`); gunakan tag native `<img>` yang teroptimasi.
+  - `@nuxt/devtools` tidak boleh masuk ke `devDependencies` CI/produksi.
+- **WAJIB** pertahankan **`@iconify-json/lucide`** di `devDependencies` agar ikon `i-lucide-*` ter-bundle offline tanpa request API saat build.
+- **WAJIB** pertahankan **ESLint v10** (*flat config* `eslint.config.mjs`) dan `engines.node >= 22.13.0`.
+- **WAJIB** pertahankan `pnpm.onlyBuiltDependencies` di `package.json` dan jangan aktifkan kembali `auto-install-peers=true` di `.npmrc`.
+- **WAJIB** pertahankan `pages_build_output_dir = "./.output/public"` di `wrangler.toml` (JANGAN ubah kembali ke `./dist`).
+
+## 3. Sistem Multi-Bahasa (`@nuxtjs/i18n` v10)
 
 - **DILARANG** menulis teks UI hardcoded di file `.vue` atau toast/error.
 - Semua teks wajib menggunakan `t('namespace.key')` dari `useI18n()`.
 - Setiap penambahan key di `i18n/locales/id.json` WAJIB memiliki key identik di `i18n/locales/en.json`.
 
-## 3. Performa, Lazy Loading & WebP
+## 4. Performa, Lazy Loading & WebP
 
 - **Semua aset gambar WAJIB berformat `.webp`** (jangan menambahkan `.jpg` / `.png` mentah untuk foto).
-- Gunakan `<NuxtImg>` dengan `loading="lazy"` dan `decoding="async"` untuk gambar *below-the-fold*, serta `loading="eager"` + `fetchpriority="high"` hanya untuk hero utama.
+- Gunakan tag `<img>` native dengan `loading="eager"`, `decoding="async"`, `fetchpriority="high"`, `width`, dan `height` eksplisit untuk hero utama, serta `loading="lazy"` + `decoding="async"` untuk gambar *below-the-fold*.
 - Gunakan prefix **`Lazy*`** bawaan Nuxt 4 untuk section *below-the-fold* dan modal interaktif (`LazyAuthModal`, `LazyDashboardStudentCardModal`, `LazyDashboardHallOfFamePanel`, `LazyUiConfirmDialog`).
 
-## 4. Sistem Desain Anti-AI Slop (`https://www.adyen.com/`)
+## 5. Sistem Desain Anti-AI Slop (`https://www.adyen.com/`)
 
 - Palet ketat: `#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, `#00A854`, `#E2E5E8`.
 - **DILARANG:** glassmorphism/blur berat (`backdrop-filter: blur()`), neon gradient, border *conic-gradient* berputar, partikel DOM, drop shadow tebal, atau emoji dekoratif acak.
 - Wajib gunakan `mono-eyebrow`, `tabular`, hairline border 1px, radius `6px`–`8px`, dan ikon `i-lucide-*`.
 
-## 5. Verifikasi Sebelum Selesai
+## 6. Verifikasi Sebelum Selesai
 
 ```bash
 pnpm lint

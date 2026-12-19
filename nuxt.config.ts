@@ -3,15 +3,16 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
 
+  // Keep DevTools disabled by default to avoid extra CI/build overhead
+  // Nonaktifkan DevTools secara default untuk menghindari overhead build/CI
   devtools: {
-    enabled: true,
+    enabled: false,
   },
 
+  // @nuxt/ui v4 automatically registers @nuxt/fonts and @nuxt/icon via moduleDependencies
+  // @nuxt/ui v4 otomatis mendaftarkan @nuxt/fonts dan @nuxt/icon melalui moduleDependencies
   modules: [
     '@nuxt/ui',
-    '@nuxt/fonts',
-    '@nuxt/icon',
-    '@nuxt/image',
     '@nuxtjs/i18n',
     '@nuxt/eslint',
   ],
@@ -83,6 +84,8 @@ export default defineNuxtConfig({
     ],
   },
 
+  // Offline-bundled Lucide icons via @iconify-json/lucide
+  // Bundle ikon Lucide offline melalui @iconify-json/lucide
   icon: {
     mode: 'svg',
     clientBundle: {
@@ -92,13 +95,6 @@ export default defineNuxtConfig({
 
   ui: {
     colorMode: false,
-  },
-
-  // Use static local WebP assets without runtime image proxy overhead on Cloudflare Pages
-  // Gunakan aset WebP lokal statis tanpa overhead proxy runtime di Cloudflare Pages
-  image: {
-    provider: 'none',
-    format: ['webp'],
   },
 
   nitro: {
