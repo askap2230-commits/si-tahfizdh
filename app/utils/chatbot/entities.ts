@@ -17,6 +17,11 @@ export interface LinkedEntities {
   isAmbiguousTeacher: boolean
 }
 
+export interface EntityLinkOptions {
+  rawInput?: string
+  classQuery?: string | null
+}
+
 // Generic words that must NEVER trigger a person-name fuzzy match
 // Kata umum yang TIDAK BOLEH memicu pencocokan nama orang secara fuzzy
 const PERSON_STOPWORDS = new Set([
@@ -28,6 +33,7 @@ const PERSON_STOPWORDS = new Set([
   'kartu', 'tanda', 'surat', 'surah', 'ayat', 'lulus', 'remedial', 'pending', 'nama',
   'disini', 'sini', 'kamu', 'saya', 'aku', 'kita', 'kami', 'anda', 'bisa', 'mau', 'cari',
   'hasil', 'rata', 'poin', 'jumlah', 'total', 'baru', 'lama', 'ziyadah', 'murajaah',
+  'vii', 'viii', 'ix', 'xii',
   'who', 'what', 'list', 'all', 'student', 'students', 'teacher', 'teachers', 'score',
   'progress', 'ranking', 'compare', 'with', 'current', 'now', 'latest', 'info', 'profile',
 ])
@@ -36,7 +42,7 @@ function extractCandidateTerms(normalized: string): { tokens: string[], bigrams:
   const words = normalized
     .split(' ')
     .filter(Boolean)
-    .filter(w => w.length >= 3 && !PERSON_STOPWORDS.has(w))
+    .filter(w => w.length >= 3 && !PERSON_STOPWORDS.has(w) && !/^\d+[a-z]?$/.test(w))
 
   const bigrams: string[] = []
   for (let i = 0; i < words.length - 1; i++) {
@@ -67,7 +73,7 @@ function scorePersonName(
     return { score: 1.0, matchedTerm: fullName }
   }
 
-  // 2. Exact username token match (e.g., "@azka" or "azka")
+  // 2. Exact username token match
   if (cleanUser && cleanUser.length >= 3 && candidates.tokens.includes(cleanUser)) {
     return { score: 0.97, matchedTerm: fullName }
   }
@@ -88,7 +94,6 @@ function scorePersonName(
   for (const cand of candidates.tokens) {
     const phoneCand = toPhoneticSkeleton(cand)
 
-    // Exact match on first name / any part of name (e.g. "azka" matches "Azka Pratama")
     if (nameTokens.includes(cand)) {
       const score = nameTokens[0] === cand ? 0.95 : 0.91
       if (score > bestScore) {
@@ -98,7 +103,6 @@ function scorePersonName(
       continue
     }
 
-    // Phonetic exact match (e.g. "fauzi" <-> "fauzy", "azqa" <-> "azka")
     if (phoneCand.length >= 4 && (phoneCand === phoneFull || nameTokens.some(nt => toPhoneticSkeleton(nt) === phoneCand))) {
       const score = 0.9
       if (score > bestScore) {
@@ -108,7 +112,6 @@ function scorePersonName(
       continue
     }
 
-    // Strict fuzzy match for real typos (e.g. "wildn" -> "wildan", "fauzii" -> "fauzi")
     for (const nt of nameTokens) {
       if (nt.length < 4 || cand.length < 4) continue
       if (Math.abs(cand.length - nt.length) > 2) continue
@@ -131,25 +134,64 @@ function scorePersonName(
   return { score: bestScore, matchedTerm: bestTerm }
 }
 
-// Link live student & teacher entities from the in-memory Supabase store
-// Hubungkan entitas santri & ustadz live dari store Supabase di memori
+// Link live student & teacher entities with class/ID disambiguation narrowing
+// Hubungkan entitas santri & ustadz live dengan penyempitan otomatis berdasarkan kelas/ID
 export function linkLiveEntities(
   normalizedQuery: string,
   students: readonly StudentStats[],
   teachers: readonly Teacher[],
+  options: EntityLinkOptions = {},
 ): LinkedEntities {
   const candidates = extractCandidateTerms(normalizedQuery)
   if (!candidates.tokens.length) {
     return { students: [], teachers: [], isAmbiguousStudent: false, isAmbiguousTeacher: false }
   }
 
-  const matchedStudents: Array<EntityMatch<StudentStats>> = []
+  const rawInput = options.rawInput || normalizedQuery
+  const normalizedClassQuery = options.classQuery ? options.classQuery.trim().toUpperCase() : null
+
+  let matchedStudents: Array<EntityMatch<StudentStats>> = []
   for (const student of students) {
     const { score, matchedTerm } = scorePersonName(normalizedQuery, candidates, student.name, student.username)
     if (score >= 0.84) {
       matchedStudents.push({ entity: student, score, matchedTerm })
     }
   }
+
+  // Narrow duplicate student names using explicit class ("azka 3a", "azka (Kelas 3A)", "azka vii") or #ID
+  // Persempit nama santri yang sama menggunakan kelas ("azka 3a", "azka (Kelas 3A)", "azka vii") atau #ID
+  if (matchedStudents.length > 1) {
+    const idMatch = rawInput.match(/#(\d+)\b/)
+    if (idMatch && idMatch[1]) {
+      const targetId = Number(idMatch[1])
+      const byId = matchedStudents.filter(m => m.entity.id === targetId)
+      if (byId.length === 1) {
+        matchedStudents = [{ ...byId[0]!, score: 1.0 }]
+      }
+    }
+
+    if (matchedStudents.length > 1 && normalizedClassQuery) {
+      const byClass = matchedStudents.filter(m => m.entity.className.trim().toUpperCase() === normalizedClassQuery)
+      if (byClass.length > 0) {
+        matchedStudents = byClass.map(m => ({ ...m, score: Math.min(1.0, m.score + 0.04) }))
+      }
+    }
+
+    // Fallback check: raw substring match of student's exact class token (handles arbitrary class labels like "Tahfidz 2")
+    if (matchedStudents.length > 1 && !normalizedClassQuery) {
+      const rawLower = rawInput.toLowerCase()
+      const byExactClassToken = matchedStudents.filter((m) => {
+        const cls = m.entity.className.trim().toLowerCase()
+        if (!cls) return false
+        const escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(rawLower)
+      })
+      if (byExactClassToken.length === 1) {
+        matchedStudents = [{ ...byExactClassToken[0]!, score: 1.0 }]
+      }
+    }
+  }
+
   matchedStudents.sort((a, b) => b.score - a.score || b.entity.rankingPoints - a.entity.rankingPoints)
 
   // Strictly sanitize teachers: NEVER attach password field!
@@ -172,7 +214,7 @@ export function linkLiveEntities(
   const isAmbiguousStudent = Boolean(
     topS && secondS
     && Math.abs(topS.score - secondS.score) <= 0.02
-    && !/\b(bandingkan|dan|with|and)\b/.test(normalizedQuery),
+    && !/\b(bandingkan|dan|with|and|vs)\b/.test(normalizedQuery),
   )
 
   const topT = matchedTeachers[0]

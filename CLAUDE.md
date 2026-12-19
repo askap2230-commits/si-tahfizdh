@@ -2,7 +2,7 @@
 
 Baca `AGENTS.md`, `docs/ARCHITECTURE.md`, dan `docs/I18N_GUIDE.md` sebelum memodifikasi kode.
 
-## Konteks Inti (v2.6.0)
+## Konteks Inti (v2.6.1)
 - **Framework:** Nuxt 4 (`app/`) + TypeScript strict + `@nuxt/ui` v4 (otomatis mengelola `@nuxt/fonts` & `@nuxt/icon`) + `@nuxtjs/i18n` v10 + `@iconify-json/lucide` + ESLint v10 + Supabase.
 - **Package Manager:** **`pnpm@10.28.0`** (Node `>=22.13.0`).
 - **Deploy Target:** Cloudflare Pages (`nitro.preset: 'cloudflare-pages'`, `pages_build_output_dir = "./dist"`).
@@ -18,8 +18,10 @@ Baca `AGENTS.md`, `docs/ARCHITECTURE.md`, dan `docs/I18N_GUIDE.md` sebelum memod
 8. **Anti-AI slop:** patuhi sistem desain presisi `https://www.adyen.com/` (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, hairline border).
 
 
-## Chatbot v2.6.0 Guardrails (LOCKED)
+## Chatbot v2.6.1 Guardrails (LOCKED)
 - Keep the 8-module UNIX deterministic pipeline in `app/utils/chatbot/` (`normalize.ts`, `stemmer.ts`, `similarity.ts`, `entities.ts`, `dbResponder.ts`, `slots.ts`, `router.ts`, `typing.ts`) with ZERO LLM APIs and ZERO new npm dependencies.
 - NEVER expose `teacher.password`, recovery codes, or secrets inside `entities.ts`, `dbResponder.ts`, or `useChatbot.ts`.
 - NEVER re-enable bare-surah fuzzy matching without an explicit surah/verse cue, weak-token RRF inflation, or unrestricted `lastIntentId` memory-frame hijacking.
 - Keep `AssistantWidget.vue` minimalist with ZERO `#00d16a`/`#00a854` green boxes, ZERO `ZERO LLM` labels, and ZERO percentage confidence badges.
+
+- **Disambiguation Loop Guard (v2.6.1):** `sendChip()` MUST always pass `chip.id` unchanged to `buildReply(chip.prompt, chip.id)` so `student:<id>` and `teacher:<username>` resolve immediately without looping. `slots.ts` (`classQuery`) and `entities.ts` MUST support arbitrary class formats (e.g. `3A`, `VII`, `VIII`, `IX`).

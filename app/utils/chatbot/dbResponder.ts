@@ -165,13 +165,14 @@ export function answerTeacherList(ctx: LiveDbContext): string {
 }
 
 // List students (optionally filtered by class level) | Daftar santri (opsional filter kelas)
-export function answerStudentList(ctx: LiveDbContext, classLevel: ClassLevel | null): string {
+export function answerStudentList(ctx: LiveDbContext, classLevel: string | null): string {
   const guard = notReadyMessage(ctx)
   if (guard) return guard
 
   const isEn = ctx.lang === 'en'
-  const filtered = classLevel
-    ? ctx.students.filter(s => s.className.toUpperCase() === classLevel)
+  const targetClass = classLevel ? classLevel.toUpperCase() : null
+  const filtered = targetClass
+    ? ctx.students.filter(s => s.className.trim().toUpperCase() === targetClass)
     : ctx.students
 
   if (!filtered.length) {

@@ -192,7 +192,7 @@ export function useChatbot() {
         return answerLiveSemester(ctx)
 
       case 'live_students':
-        return answerStudentList(ctx, slots.classLevel)
+        return answerStudentList(ctx, slots.classQuery || slots.classLevel)
 
       case 'live_teachers':
         return answerTeacherList(ctx)
@@ -221,6 +221,26 @@ export function useChatbot() {
       .map(makeChipFromIntent)
   }
 
+  // Build unique disambiguation chip label even if two students share the exact same name & class
+  // Bentuk label chip klarifikasi yang unik meski dua santri memiliki nama & kelas yang sama persis
+  function buildStudentDisambigChip(
+    allMatches: ReadonlyArray<{ entity: LiveDbContext['students'][number] }>,
+    current: LiveDbContext['students'][number],
+    isEn: boolean,
+  ): ChatbotChip {
+    const sameClassCount = allMatches.filter(
+      m => m.entity.className.trim().toUpperCase() === current.className.trim().toUpperCase(),
+    ).length
+    const clsLabel = `${isEn ? 'Class' : 'Kelas'} ${current.className}`
+    const extra = sameClassCount > 1 ? ` · Juz ${current.targetJuz} · #${current.id}` : ''
+    const label = `${current.name} (${clsLabel}${extra})`
+    return {
+      id: `student:${current.id}`,
+      label,
+      prompt: label,
+    }
+  }
+
   // Compute final response payload synchronously & deterministically
   // Hitung payload jawaban akhir secara sinkron & deterministik
   function buildReply(rawInput: string, forcedIntentId?: string): Omit<ChatbotMessage, 'id'> {
@@ -229,6 +249,44 @@ export function useChatbot() {
     const slots = extractSlots(rawInput, normalized)
     const ctx = getDbContext()
     const isEn = lang.value === 'en'
+
+    // Direct chip ID resolution: NEVER loop disambiguation when user clicks a specific student or teacher!
+    // Resolusi langsung ID chip: TIDAK PERNAH loop klarifikasi saat user mengklik santri/ustadz spesifik!
+    if (forcedIntentId?.startsWith('student:')) {
+      const targetId = Number(forcedIntentId.slice('student:'.length))
+      const found = ctx.students.find(s => s.id === targetId)
+      if (found) {
+        lastIntentId.value = 'live_students'
+        return {
+          sender: 'bot',
+          text: answerStudentProfile(ctx, found, normalized),
+          tag: isEn ? 'Live Data' : 'Data Live',
+          mode: 'answer',
+          chips: [
+            { id: 'live_ranking', label: isEn ? 'Current leaderboard' : 'Peringkat saat ini', prompt: isEn ? 'current ranking' : 'peringkat saat ini' },
+            { id: 'live_students', label: isEn ? 'All students' : 'Daftar santri', prompt: isEn ? 'list students' : 'daftar santri' },
+          ],
+        }
+      }
+    }
+
+    if (forcedIntentId?.startsWith('teacher:')) {
+      const targetUsername = forcedIntentId.slice('teacher:'.length).toLowerCase()
+      const found = ctx.teachers.find(tr => tr.username.toLowerCase() === targetUsername)
+      if (found) {
+        lastIntentId.value = 'live_teachers'
+        return {
+          sender: 'bot',
+          text: answerTeacherProfile(ctx, found),
+          tag: isEn ? 'Live Data' : 'Data Live',
+          mode: 'answer',
+          chips: [
+            { id: 'live_teachers', label: isEn ? 'All teachers' : 'Daftar Ustadz', prompt: isEn ? 'list teachers' : 'daftar ustadz' },
+            { id: 'privacy_security', label: isEn ? 'Privacy & security' : 'Privasi & keamanan', prompt: isEn ? 'privacy security' : 'privasi keamanan' },
+          ],
+        }
+      }
+    }
 
     if (forcedIntentId) {
       const forced = CHATBOT_INTENTS.find(i => i.id === forcedIntentId)
@@ -245,12 +303,14 @@ export function useChatbot() {
       }
     }
 
-    // Priority 0: Live Database Entity Linking (e.g. "siapa itu azka", "nilai wildan", "bandingkan azka dan wildan")
-    // Prioritas 0: Entity Linking Database Live (misal "siapa itu azka", "nilai wildan", "bandingkan azka dan wildan")
+    // Priority 0: Live Database Entity Linking (supports class narrowing: "azka 3a", "azka (Kelas 3A)", "azka vii")
+    // Prioritas 0: Entity Linking Database Live (mendukung filter kelas: "azka 3a", "azka (Kelas 3A)", "azka vii")
     if (ctx.isLoaded) {
-      const linked = linkLiveEntities(normalized, store.statsList.value, store.teachers.value)
+      const linked = linkLiveEntities(normalized, store.statsList.value, store.teachers.value, {
+        rawInput,
+        classQuery: slots.classQuery,
+      })
 
-      // Compare two students side-by-side
       if (slots.isCompareQuery && linked.students.length >= 2) {
         lastIntentId.value = 'live_ranking'
         return {
@@ -265,8 +325,24 @@ export function useChatbot() {
         }
       }
 
-      // Ambiguous student name -> ask user which one
+      if (linked.isAmbiguousTeacher && (!linked.students.length || slots.role === 'teacher')) {
+        return {
+          sender: 'bot',
+          text: isEn
+            ? 'I found more than one teacher with a similar name. Which one do you mean?'
+            : 'Saya menemukan beberapa Ustadz dengan nama yang mirip. Maksudmu yang mana?',
+          tag: isEn ? 'Clarify' : 'Klarifikasi',
+          mode: 'disambiguate',
+          chips: linked.teachers.slice(0, 5).map(m => ({
+            id: `teacher:${m.entity.username}`,
+            label: m.entity.name,
+            prompt: m.entity.name,
+          })),
+        }
+      }
+
       if (linked.isAmbiguousStudent) {
+        const subset = linked.students.slice(0, 5)
         return {
           sender: 'bot',
           text: isEn
@@ -274,15 +350,10 @@ export function useChatbot() {
             : 'Saya menemukan beberapa santri dengan nama yang mirip. Maksudmu yang mana?',
           tag: isEn ? 'Clarify' : 'Klarifikasi',
           mode: 'disambiguate',
-          chips: linked.students.slice(0, 3).map(m => ({
-            id: `student:${m.entity.id}`,
-            label: `${m.entity.name} (${isEn ? 'Class' : 'Kelas'} ${m.entity.className})`,
-            prompt: `${isEn ? 'who is' : 'siapa itu'} ${m.entity.name}`,
-          })),
+          chips: subset.map(m => buildStudentDisambigChip(subset, m.entity, isEn)),
         }
       }
 
-      // Direct teacher match (never leaks password)
       if (linked.teachers.length > 0 && (!linked.students.length || linked.teachers[0]!.score > linked.students[0]!.score || slots.role === 'teacher')) {
         lastIntentId.value = 'live_teachers'
         return {
@@ -297,7 +368,6 @@ export function useChatbot() {
         }
       }
 
-      // Direct student profile match (skip if query strongly looks like a surah lookup)
       if (linked.students.length > 0 && !(slots.surah && slots.surahConfidence >= 0.92 && /\b(surat|surah|ayat|verse)\b/.test(normalized))) {
         lastIntentId.value = 'live_students'
         return {
@@ -413,13 +483,14 @@ export function useChatbot() {
     deliverWithAnimation(text, reply)
   }
 
+  // Always preserve chip.id (including student:<id> and teacher:<username>) so clicks resolve immediately
+  // Selalu teruskan chip.id (termasuk student:<id> & teacher:<username>) agar klik langsung terjawab
   function sendChip(chip: ChatbotChip): void {
     ensureWelcome()
     flushStreaming()
 
     messages.value.push({ id: nextId(), sender: 'user', text: chip.prompt })
-    const forced = chip.id.startsWith('student:') ? undefined : chip.id
-    const reply = buildReply(chip.prompt, forced)
+    const reply = buildReply(chip.prompt, chip.id)
     deliverWithAnimation(chip.prompt, reply)
   }
 

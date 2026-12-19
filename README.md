@@ -1,10 +1,10 @@
-# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.6.0)
+# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.6.1)
 
 Platform pencatatan setoran, evaluasi tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk **Pondok Serambi Qur’an, Kabupaten Bogor**.
 
 Dibangun ulang dengan standar **Nuxt 4**, **100% English Code Syntax + Komentar Dwibahasa (EN | ID)**, multi-bahasa resmi **`@nuxtjs/i18n` v10**, aset **WebP**, **Lazy Loading Nuxt 4 (`Lazy*`)**, **`pnpm@10.28.0`**, dan desain **Swiss-editorial / Enterprise Precision** inspirasi **`https://www.adyen.com/`** — cepat, responsif, anti-lag, dan bebas *AI slop*.
 
-## Pembaruan Utama v2.6.0 (Chatbot Minimalis, UNIX-Modular & Zero-Space Matching)
+## Pembaruan Utama v2.6.1 (Chatbot Minimalis, UNIX-Modular & Zero-Space Matching)
 
 - **UI/UX Minimalis (Tanpa Kotak Hijau):** FAB kapsul bersih `#001222`, header satu baris rapi, animasi **berpikir (*thinking dots*)** dan **mengetik adaptif (*chunked typewriter*)** yang patuh `prefers-reduced-motion`.
 - **Arsitektur UNIX-Modular (`app/utils/chatbot/`):** 6 modul murni (`normalize.ts`, `stemmer.ts`, `similarity.ts`, `slots.ts`, `router.ts`, `typing.ts`) memakai **Jaro-Winkler**, **Damerau-Levenshtein**, **Character Trigram**, **BM25**, dan **Reciprocal Rank Fusion (RRF)**.

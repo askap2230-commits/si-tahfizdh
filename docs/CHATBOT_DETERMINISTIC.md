@@ -1,8 +1,8 @@
-# Asisten Deterministik Serambi Qur’an (v2.6.0)
+# Asisten Deterministik Serambi Qur’an (v2.6.1)
 
 Asisten di pojok kanan bawah (`app/components/chatbot/AssistantWidget.vue`) adalah **mesin AI deterministik lokal 8-modul bergaya UNIX** — **bukan LLM**, tanpa API key, tanpa server AI eksternal, dan **0 dependency npm baru**.
 
-Pada **v2.6.0**, mesin ini ditingkatkan besar-besaran dengan **Live Database Gazetteer & Entity Linking**, **prioritas disambiguasi Live vs Statis**, dan **abstensi ketat anti-cocoklogi** agar tidak pernah mengarang jawaban atau salah menebak seperti pada versi sebelumnya.
+Pada **v2.6.1**, mesin ini ditingkatkan besar-besaran dengan **Live Database Gazetteer & Entity Linking**, **prioritas disambiguasi Live vs Statis**, dan **abstensi ketat anti-cocoklogi** agar tidak pernah mengarang jawaban atau salah menebak seperti pada versi sebelumnya.
 
 ---
 

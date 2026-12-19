@@ -1,4 +1,4 @@
-# Arsitektur Proyek Nuxt 4 (v2.6.0)
+# Arsitektur Proyek Nuxt 4 (v2.6.1)
 
 ## 1. Struktur Direktori
 
@@ -49,7 +49,7 @@ app/
     └── chatbot/                 # Engine UNIX-modular (normalize, stemmer, similarity, slots, router, typing)
 ```
 
-## 2. Modul & Dependensi Ramping (v2.6.0)
+## 2. Modul & Dependensi Ramping (v2.6.1)
 
 - **`@nuxt/ui` v4:** Secara otomatis mendaftarkan & mengelola `@nuxt/fonts` dan `@nuxt/icon` melalui `moduleDependencies` sehingga tidak ada duplikasi paket top-level.
 - **`@iconify-json/lucide`:** Bundle ikon `i-lucide-*` secara offline saat build tanpa memanggil API eksternal.

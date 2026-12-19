@@ -10,6 +10,7 @@ export interface ExtractedSlots {
   surahConfidence: number
   numbers: number[]
   classLevel: ClassLevel | null
+  classQuery: string | null
   role: UserRole | null
   isLiveQuery: boolean
   isCompareQuery: boolean
@@ -161,6 +162,18 @@ export function extractSlots(rawInput: string, normalized: string): ExtractedSlo
   else if (/\b(kelas\s*)?(viii|8)\b/i.test(rawInput)) classLevel = 'VIII'
   else if (/\b(kelas\s*)?(ix|9)\b/i.test(rawInput)) classLevel = 'IX'
 
+  // Flexible class query supporting ANY Supabase class format (e.g. "3A", "4B", "VII", "VIII", "IX", "10A")
+  // Query kelas fleksibel untuk SEMUA format kelas di Supabase (misal "3A", "4B", "VII", "VIII", "IX", "10A")
+  let classQuery: string | null = classLevel
+  if (!classQuery) {
+    const klsMatch = rawInput.match(/\bkelas\s+([a-z0-9]{1,5})\b/i)
+      || rawInput.match(/\b(\d{1,2}[a-z])\b/i)
+      || rawInput.match(/\b(x|xi|xii)\b/i)
+    if (klsMatch && klsMatch[1]) {
+      classQuery = klsMatch[1].toUpperCase()
+    }
+  }
+
   let role: UserRole | null = null
   if (/\b(ustadz|teacher)\b/.test(normalized)) role = 'teacher'
   else if (/\b(santri|student)\b/.test(normalized)) role = 'student'
@@ -176,6 +189,7 @@ export function extractSlots(rawInput: string, normalized: string): ExtractedSlo
     surahConfidence: confidence,
     numbers,
     classLevel,
+    classQuery,
     role,
     isLiveQuery,
     isCompareQuery,

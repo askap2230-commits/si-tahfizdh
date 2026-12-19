@@ -85,7 +85,7 @@ export function routeIntent(
         frameRaw += 3.8
       }
     }
-    if (intent.id === 'live_students' && slots.classLevel) {
+    if (intent.id === 'live_students' && (slots.classLevel || slots.classQuery)) {
       frameRaw += 3.6
     }
 
