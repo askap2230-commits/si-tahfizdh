@@ -155,7 +155,7 @@
     "maqbulDesc": "Needs additional revision before requesting promotion.",
     "cardTitle": "Digital ID Card",
     "cardRange": "1-year photo token",
-    "cardDesc": "Stored locally as 320×320 compressed WebP with expiry notice.",
+    "cardDesc": "Uploaded to Supabase Storage as 320×320 WebP and synced across devices.",
     "hofTitle": "Hall of Fame",
     "hofRange": "Automatic score",
     "hofDesc": "Formula: average score + (new Ziyadah verses ÷ 10)."
@@ -322,9 +322,9 @@
     "cardUploadReplace": "Replace profile photo",
     "cardExpiredMsg": "Photo expired (1-year validity ended). Please upload a new photo.",
     "cardValidUntil": "Photo valid until {date}",
-    "cardDefaultHint": "Photo is saved locally on this device (WebP) and stays valid for 1 year.",
-    "cardPhotoSaved": "ID photo saved (valid for 1 year)",
-    "cardPhotoFailed": "Failed to save photo in local storage",
+    "cardDefaultHint": "Photo is uploaded to Supabase Storage (WebP) and synced across all devices.",
+    "cardPhotoSaved": "ID photo uploaded to Supabase Storage",
+    "cardPhotoFailed": "Failed to upload photo to Supabase Storage",
     "cardPhotoInvalid": "Selected file is not a valid image",
     "evalEyebrow": "EVALUATION",
     "evalTitle": "Semester Promotion",
@@ -350,6 +350,12 @@
     "historyEyebrow": "HISTORY",
     "connError": "Unable to connect to Supabase right now. Verify internet connectivity and environment variables.",
     "defaultSemester": "Active",
-    "targetJuzValue": "Juz {juz}"
+    "targetJuzValue": "Juz {juz}",
+    "cardUploading": "Uploading...",
+    "cardDeleteBtn": "Delete photo",
+    "cardPhotoDeleted": "ID photo deleted from Supabase Storage",
+    "cardPhotoDeleteFailed": "Failed to delete photo from Supabase Storage",
+    "cardBucketMissing": "Supabase Storage bucket '{bucket}' does not exist yet. See docs/DATABASE_SUPABASE.md.",
+    "cardPermissionDenied": "Supabase Storage upload permission denied. Check bucket RLS policies."
   }
 }

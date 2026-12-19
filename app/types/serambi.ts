@@ -21,6 +21,10 @@ export interface Student {
   teacherNote: string
   promotionMeta: PromotionMeta | null
   notification: string
+  // Optional Supabase Storage photo metadata (safe even if DB columns are not added yet)
+  // Metadata foto Supabase Storage opsional (aman walau kolom DB belum ditambahkan)
+  photoUrl?: string
+  photoExpiresAt?: number | null
 }
 
 export interface Teacher {
@@ -65,8 +69,10 @@ export interface ToastItem {
   variant: 'default' | 'success' | 'danger'
 }
 
-export interface PhotoToken {
-  dataUrl: string
-  issuedAt: number
-  expiresAt: number
+export interface PhotoUploadResult {
+  ok: boolean
+  url?: string
+  expiresAt?: number
+  errorCode?: 'bucket_missing' | 'permission_denied' | 'invalid_image' | 'upload_failed'
+  errorMessage?: string
 }

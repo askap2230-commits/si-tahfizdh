@@ -45,10 +45,15 @@ export function mapStudentFromDb(row: Record<string, unknown>): Student {
     teacherNote: String(row.cat || ''),
     promotionMeta,
     notification: String(row.notif || ''),
+    // Safely read optional foto_url / foto_exp columns when present in DB
+    // Baca aman kolom opsional foto_url / foto_exp bila sudah tersedia di DB
+    photoUrl: row.foto_url ? String(row.foto_url) : '',
+    photoExpiresAt: row.foto_exp ? Number(row.foto_exp) : null,
   }
 }
 
-// Map `Student` model back to Supabase `santri` payload | Petakan model `Student` ke payload `santri` Supabase
+// Map `Student` model back to legacy Supabase `santri` payload (safe without optional foto_* columns)
+// Petakan model `Student` ke payload `santri` Supabase (aman tanpa mewajibkan kolom opsional foto_*)
 export function mapStudentToDb(student: Student) {
   return {
     id: student.id,

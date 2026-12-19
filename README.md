@@ -1,10 +1,15 @@
-# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.2.1)
+# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.3.0)
 
 Platform pencatatan setoran, evaluasi tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk **Pondok Serambi Qur’an, Kabupaten Bogor**.
 
 Dibangun ulang dengan standar **Nuxt 4**, **100% English Code Syntax + Komentar Dwibahasa (EN | ID)**, multi-bahasa resmi **`@nuxtjs/i18n` v10**, aset **WebP**, **Lazy Loading Nuxt 4 (`Lazy*`)**, **`pnpm@10.28.0`**, dan desain **Swiss-editorial / Enterprise Precision** inspirasi **`https://www.adyen.com/`** — cepat, responsif, anti-lag, dan bebas *AI slop*.
 
-## Perbaikan Utama v2.2.1 (Anti-Stuck Build & Install)
+## Pembaruan Utama v2.3.0 (Supabase Storage Foto KTS & Cloudflare Env)
+
+- **Upload Foto KTS ke Supabase Storage:** Foto profil Kartu Tanda Santri diunggah langsung sebagai **`Blob` WebP `320×320`** ke bucket **`student-photos`** (`santri/{id}/avatar.webp`) dan otomatis tersinkron lintas perangkat, lengkap dengan indikator loading & tombol hapus.
+- **Panduan Cloudflare Pages `[vars]` vs Secret:** Menjelaskan banner kuning Dashboard Cloudflare (`wrangler.toml` `[vars]` untuk variabel publik + **Secret** terenkripsi untuk kunci/rahasia).
+
+## Perbaikan Stabilitas Build (sejak v2.2.1)
 
 - **Bebas Deadlock `pnpm` (`pnpm/pnpm#9673`):** Upgrade `packageManager` dari `pnpm@10.12.1` (yang memiliki bug deadlock di `resolvePeers.ts`) ke **`pnpm@10.28.0`**, plus `pnpm.onlyBuiltDependencies` untuk mencegah error `ERR_PNPM_IGNORED_BUILDS`.
 - **Dependensi Ramping & Cepat:** Menghapus `@nuxt/fonts` & `@nuxt/icon` duplikat (sudah otomatis dikelola `@nuxt/ui` v4), menghapus `@nuxt/image` (diganti native `<img>` WebP statis), dan menghapus `@nuxt/devtools` dari `devDependencies`.

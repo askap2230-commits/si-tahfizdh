@@ -1,5 +1,5 @@
 ---
-description: Strict Nuxt 4 v2.2.1 rules: pnpm 10.28+, slim @nuxt/ui v4 deps, English syntax, bilingual comments, @nuxtjs/i18n v10, WebP, Lazy*, and Adyen anti-AI slop design
+description: Strict Nuxt 4 v2.3.0 rules: pnpm 10.28+, slim @nuxt/ui v4 deps, English syntax, bilingual comments, @nuxtjs/i18n v10, WebP, Lazy*, and Adyen anti-AI slop design
 globs:
   - "app/**/*.{vue,ts,css}"
   - "i18n/**/*.json"
@@ -9,7 +9,7 @@ globs:
   - ".npmrc"
 ---
 
-# Serambi Qur'an v2.2.1 — Cursor Rules
+# Serambi Qur'an v2.3.0 — Cursor Rules
 
 - **NEVER** pin or downgrade `packageManager` to `pnpm@9.13.2`–`pnpm@10.12.1` (causes deadlock `pnpm/pnpm#9673`). Keep `pnpm@10.28.0` or newer.
 - **NEVER** re-add `@nuxt/fonts`, `@nuxt/icon`, `@nuxt/image`, or `@nuxt/devtools` to `package.json` or `nuxt.config.ts`. `@nuxt/ui` v4 manages fonts & icons automatically; keep `@iconify-json/lucide` for offline icon bundling.
@@ -19,6 +19,7 @@ globs:
 - Use **100% professional English code syntax** across all files, types, props, composables, and routes.
 - Write concise **bilingual comments (`// English | Indonesia`)** on modules and key logic blocks.
 - Route **all UI strings** through `@nuxtjs/i18n` (`t('...')`) and keep `i18n/locales/id.json` and `en.json` 1:1 in sync.
-- Keep all Supabase Indonesian column mappings isolated inside `app/utils/supabaseMapper.ts`.
+- Keep student ID card photos uploaded to **Supabase Storage** (`student-photos`, path `santri/{id}/avatar.webp`, WebP `Blob`). Never revert to `localStorage`-only.
+- Keep all Supabase Indonesian column mappings isolated inside `app/utils/supabaseMapper.ts` (do not force optional `foto_url`/`foto_exp` inside `mapStudentToDb()`).
 - Use **WebP** assets (`public/images/*.webp`) with native `<img>` (`loading="eager"` + `fetchpriority="high"` on hero only; `loading="lazy"` + `decoding="async"` below-the-fold) and Nuxt 4 `Lazy*` components for below-the-fold sections and modals.
 - Follow the Adyen-inspired design system (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, `#E2E5E8` hairline borders, `mono-eyebrow`, `tabular`, `i-lucide-*`). No glassmorphism, neon gradients, or heavy shadows.

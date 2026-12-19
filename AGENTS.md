@@ -1,14 +1,15 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.2.1)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.3.0)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
 1. **100% English Code Syntax:** Semua nama file, variabel, fungsi, tipe/interface, props, emits, tab ID, dan class CSS baru WAJIB menggunakan Bahasa Inggris profesional (`Student`, `Teacher`, `Recitation`, `PromotionStatus`).
 2. **Komentar Dwibahasa (EN | ID):** Sertakan komentar ringkas dalam **dua bahasa** (`// English explanation | Penjelasan Bahasa Indonesia`) pada setiap file dan blok logika penting.
 3. **Package Manager:** Selalu gunakan **`pnpm`** (dilarang memakai `npm` atau `yarn`).
-4. **Adapter Supabase Terkunci:** DILARANG mengubah nama tabel/kolom Supabase (`santri`, `ustadz`, `setoran`, `award`, `pengaturan`, `user_name`, `santri_id`, `semester_aktif`). Semua pemetaan hanya boleh dilakukan di **`app/utils/supabaseMapper.ts`**.
-5. **Kompatibilitas Storage & Route Lama:** Pertahankan kunci `serambi-sess-v3`, `foto_<id>`, dan file redirect `app/pages/dashboard/ustadz.vue` & `santri.vue`.
+4. **Supabase Storage Foto KTS (WAJIB):** Foto KTS wajib diunggah ke **Supabase Storage** (bucket `NUXT_PUBLIC_SUPABASE_PHOTO_BUCKET`, default `student-photos`, path `santri/{id}/avatar.webp`, `Blob` WebP `320×320`). **DILARANG** mengembalikan penyimpanan utama foto ke `localStorage`-only.
+5. **Adapter Supabase Terkunci:** DILARANG mengubah nama tabel/kolom Supabase (`santri`, `ustadz`, `setoran`, `award`, `pengaturan`, `user_name`, `santri_id`, `semester_aktif`). Semua pemetaan hanya boleh dilakukan di **`app/utils/supabaseMapper.ts`**.
+6. **Kompatibilitas Storage & Route Lama:** Pertahankan kunci `serambi-sess-v3`, `foto_<id>`, dan file redirect `app/pages/dashboard/ustadz.vue` & `santri.vue`.
 
 ## 2. Hard Build & Dependency Guardrails (ANTI-STUCK / ANTI-REGRESSION)
 

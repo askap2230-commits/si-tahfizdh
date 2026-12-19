@@ -1,10 +1,27 @@
 # Cloudflare Pages Wrangler configuration for Nuxt 4 (nitro.preset = "cloudflare-pages")
 # Konfigurasi Wrangler Cloudflare Pages untuk Nuxt 4 (nitro.preset = "cloudflare-pages")
+#
 # IMPORTANT: Nitro 2.14 with preset "cloudflare-pages" outputs to "./dist", NOT "./.output/public"!
 # PENTING: Nitro 2.14 dengan preset "cloudflare-pages" menaruh output di "./dist", BUKAN "./.output/public"!
+#
+# NOTE ABOUT [vars] VS CLOUDFLARE DASHBOARD SECRETS:
+# Because `[vars]` is defined here, Cloudflare Pages locks plain-text env vars to this file
+# and only allows adding encrypted "Secret" variables in the Dashboard UI.
+# Put public/non-secret settings below, and put NUXT_PUBLIC_SUPABASE_ANON_KEY &
+# NUXT_PUBLIC_RECOVERY_CODE as encrypted Secrets in Cloudflare Dashboard!
+#
+# CATATAN [vars] VS SECRET DI DASHBOARD CLOUDFLARE:
+# Karena blok `[vars]` ada di sini, Cloudflare mengunci env var plain-text ke file ini
+# dan hanya mengizinkan "Secret" (terenkripsi) di Dashboard UI.
+# Taruh nilai publik non-rahasia di bawah ini, dan isi NUXT_PUBLIC_SUPABASE_ANON_KEY serta
+# NUXT_PUBLIC_RECOVERY_CODE sebagai Secret terenkripsi di Dashboard Cloudflare!
+
 name = "serambi-quran"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "./dist"
 
 [vars]
 NODE_VERSION = "22"
+NUXT_PUBLIC_SUPABASE_URL = "https://pagpluqktjelhusouenb.supabase.co"
+NUXT_PUBLIC_SUPABASE_PHOTO_BUCKET = "student-photos"
+NUXT_PUBLIC_MIN_SCORE = "75"

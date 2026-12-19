@@ -1,5 +1,5 @@
-// Nuxt 4 configuration for Serambi Qur'an (Adyen-inspired, i18n, WebP, Cloudflare Pages)
-// Konfigurasi Nuxt 4 untuk Serambi Qur'an (inspirasi Adyen, i18n, WebP, Cloudflare Pages)
+// Nuxt 4 configuration for Serambi Qur'an (Adyen-inspired, i18n, WebP, Supabase Storage, Cloudflare Pages)
+// Konfigurasi Nuxt 4 untuk Serambi Qur'an (inspirasi Adyen, i18n, WebP, Supabase Storage, Cloudflare Pages)
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
 
@@ -45,12 +45,13 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' },
   },
 
-  // Public runtime environment variables (mapped from Cloudflare Pages / .env)
-  // Variabel lingkungan publik runtime (dipetakan dari Cloudflare Pages / .env)
+  // Public runtime environment variables (mapped from wrangler.toml [vars] / Cloudflare Dashboard Secrets / .env)
+  // Variabel lingkungan publik runtime (dipetakan dari wrangler.toml [vars] / Secret Dashboard Cloudflare / .env)
   runtimeConfig: {
     public: {
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || 'https://pagpluqktjelhusouenb.supabase.co',
       supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_RNJitLS-R6Wv7I289lNTHw_ZRWMFLMP',
+      supabasePhotoBucket: process.env.NUXT_PUBLIC_SUPABASE_PHOTO_BUCKET || 'student-photos',
       recoveryCode: process.env.NUXT_PUBLIC_RECOVERY_CODE || 'SERAMBI-2026',
       minPassingScore: Number(process.env.NUXT_PUBLIC_MIN_SCORE || 75),
     },

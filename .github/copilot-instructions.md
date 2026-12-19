@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.2.1)
+# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.3.0)
 
 - Keep **`packageManager: "pnpm@10.28.0"`** (never downgrade to `9.13.2`–`10.12.1`, which triggers deadlock `pnpm/pnpm#9673`).
 - Keep dependencies minimal: do **not** re-add `@nuxt/fonts`, `@nuxt/icon` (`@nuxt/ui` v4 registers them automatically), `@nuxt/image`, or `@nuxt/devtools`. Keep `@iconify-json/lucide` for offline icon bundling and **ESLint v10**.
@@ -6,6 +6,7 @@
 - Keep `pages_build_output_dir = "./dist"` in `wrangler.toml` (never `./.output/public` for Nitro `2.14` `cloudflare-pages`).
 - Use **100% English code syntax** (types, variables, functions, props, emits, routes) and **bilingual comments (`// English | Indonesia`)**.
 - Never hardcode UI strings; add matching keys to both `i18n/locales/id.json` and `i18n/locales/en.json`.
+- Upload student ID card photos to **Supabase Storage** (`student-photos`, path `santri/{id}/avatar.webp`, WebP `Blob`); never revert to `localStorage`-only.
 - Keep legacy Supabase schema mapping isolated inside `app/utils/supabaseMapper.ts`.
 - Use **WebP** images with native `<img>` and `Lazy*` Nuxt components for performance.
 - Maintain the Adyen-inspired design (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, hairline borders). Avoid AI slop (no heavy blur, neon gradients, or emoji clutter).

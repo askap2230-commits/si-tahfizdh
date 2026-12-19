@@ -1,4 +1,4 @@
-# Arsitektur Proyek Nuxt 4 (v2.2.1)
+# Arsitektur Proyek Nuxt 4 (v2.3.0)
 
 ## 1. Struktur Direktori
 
@@ -26,7 +26,7 @@ app/
 │   ├── useSupabase.ts           # Singleton Supabase client
 │   ├── useSerambiStore.ts       # Store reaktif terpusat (model English)
 │   ├── useAuth.ts               # Sesi dual-role (kompatibel payload lama & v2)
-│   ├── useStudentCardPhoto.ts   # Token foto KTS 1 tahun (WebP-first + fallback JPEG)
+│   ├── useStudentCardPhoto.ts   # Upload/hapus foto KTS di Supabase Storage (WebP Blob)
 │   └── useAppToast.ts           # Notifikasi ringan
 ├── data/surah.ts                # 114 surah, jumlah ayat, kelas VII-IX
 ├── layouts/                     # default.vue & dashboard.vue
@@ -45,7 +45,7 @@ app/
     └── supabaseMapper.ts        # Adapter tunggal DB Indonesia ↔ model English
 ```
 
-## 2. Modul & Dependensi Ramping (v2.2.1)
+## 2. Modul & Dependensi Ramping (v2.3.0)
 
 - **`@nuxt/ui` v4:** Secara otomatis mendaftarkan & mengelola `@nuxt/fonts` dan `@nuxt/icon` melalui `moduleDependencies` sehingga tidak ada duplikasi paket top-level.
 - **`@iconify-json/lucide`:** Bundle ikon `i-lucide-*` secara offline saat build tanpa memanggil API eksternal.

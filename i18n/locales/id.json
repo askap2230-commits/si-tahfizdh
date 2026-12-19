@@ -155,7 +155,7 @@
     "maqbulDesc": "Perlu pengulangan sebelum mengajukan kenaikan semester.",
     "cardTitle": "KTS Digital",
     "cardRange": "Masa foto 1 tahun",
-    "cardDesc": "Tersimpan lokal terkompresi 320×320 WebP dengan pengingat kedaluwarsa.",
+    "cardDesc": "Diunggah ke Supabase Storage sebagai 320×320 WebP dan tersinkron lintas perangkat.",
     "hofTitle": "Hall of Fame",
     "hofRange": "Skor otomatis",
     "hofDesc": "Rumus: rata-rata nilai + (total ayat Ziyadah ÷ 10)."
@@ -322,9 +322,9 @@
     "cardUploadReplace": "Ganti foto profil",
     "cardExpiredMsg": "Foto kedaluwarsa (masa berlaku 1 tahun habis). Silakan unggah foto baru.",
     "cardValidUntil": "Foto berlaku sampai {date}",
-    "cardDefaultHint": "Foto disimpan di perangkat (WebP) dan berlaku 1 tahun sejak diunggah.",
-    "cardPhotoSaved": "Foto KTS disimpan (berlaku 1 tahun)",
-    "cardPhotoFailed": "Foto gagal disimpan di penyimpanan lokal",
+    "cardDefaultHint": "Foto diunggah ke Supabase Storage (WebP) dan tersinkron di semua perangkat.",
+    "cardPhotoSaved": "Foto KTS berhasil diunggah ke Supabase Storage",
+    "cardPhotoFailed": "Gagal mengunggah foto ke Supabase Storage",
     "cardPhotoInvalid": "File yang dipilih bukan gambar yang valid",
     "evalEyebrow": "EVALUASI",
     "evalTitle": "Kenaikan Semester",
@@ -350,6 +350,12 @@
     "historyEyebrow": "RIWAYAT",
     "connError": "Tidak dapat terhubung ke database Supabase saat ini. Pastikan koneksi internet dan variabel lingkungan sudah benar.",
     "defaultSemester": "Aktif",
-    "targetJuzValue": "Juz {juz}"
+    "targetJuzValue": "Juz {juz}",
+    "cardUploading": "Mengunggah...",
+    "cardDeleteBtn": "Hapus foto",
+    "cardPhotoDeleted": "Foto KTS berhasil dihapus dari Supabase Storage",
+    "cardPhotoDeleteFailed": "Gagal menghapus foto dari Supabase Storage",
+    "cardBucketMissing": "Bucket Supabase Storage '{bucket}' belum dibuat. Lihat docs/DATABASE_SUPABASE.md.",
+    "cardPermissionDenied": "Izin upload Supabase Storage ditolak. Cek kebijakan RLS bucket."
   }
 }

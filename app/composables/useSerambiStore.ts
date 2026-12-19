@@ -35,6 +35,15 @@ export function useSerambiStore() {
     return students.value.find(s => s.id === id)?.name ?? '–'
   }
 
+  // Update student photo URL in reactive state without reloading all tables
+  // Perbarui URL foto santri di state reaktif tanpa memuat ulang seluruh tabel
+  function updateStudentPhotoLocal(id: number, photoUrl: string, expiresAt: number | null = null): void {
+    const target = students.value.find(s => s.id === id)
+    if (!target) return
+    target.photoUrl = photoUrl
+    target.photoExpiresAt = expiresAt
+  }
+
   // Load all 5 Supabase tables in parallel | Muat seluruh 5 tabel Supabase secara paralel
   async function loadData(): Promise<void> {
     isLoading.value = true
@@ -179,6 +188,7 @@ export function useSerambiStore() {
     awardStudent,
     unreadRequestCount,
     getStudentName,
+    updateStudentPhotoLocal,
     loadData,
     saveAll,
     upsertTeacher,
