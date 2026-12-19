@@ -1,4 +1,4 @@
-# Arsitektur Proyek Nuxt 4 (v2.3.0)
+# Arsitektur Proyek Nuxt 4 (v2.4.0)
 
 ## 1. Struktur Direktori
 
@@ -21,6 +21,7 @@ app/
 │   ├── landing/                 # 7 section landing page (5 below-the-fold memakai Lazy*)
 │   ├── auth/                    # AuthModal (modal & standalone /login)
 │   ├── dashboard/               # StatLedgerRow, AwardBanner, RecitationTable, HallOfFamePanel, StudentCardModal, StatusTimeline
+│   ├── chatbot/                 # AssistantWidget (FAB pojok kanan bawah, zero LLM)
 │   └── ui/                      # LanguageSwitcher, ToastContainer, ConfirmDialog
 ├── composables/
 │   ├── useSupabase.ts           # Singleton Supabase client
@@ -28,7 +29,9 @@ app/
 │   ├── useAuth.ts               # Sesi dual-role (kompatibel payload lama & v2)
 │   ├── useStudentCardPhoto.ts   # Upload/hapus foto KTS di Supabase Storage (WebP Blob)
 │   └── useAppToast.ts           # Notifikasi ringan
-├── data/surah.ts                # 114 surah, jumlah ayat, kelas VII-IX
+├── data/
+│   ├── surah.ts                 # 114 surah, jumlah ayat, kelas VII-IX
+│   └── chatbotKnowledge.ts      # 22 intent deklaratif chatbot (EN/ID)
 ├── layouts/                     # default.vue & dashboard.vue
 ├── pages/
 │   ├── index.vue                # Landing page (prerendered)
@@ -42,10 +45,11 @@ app/
 ├── types/serambi.ts             # Interface TypeScript English murni
 └── utils/
     ├── tahfizh.ts               # Fungsi murni nilai, predikat, ranking, format tanggal
-    └── supabaseMapper.ts        # Adapter tunggal DB Indonesia ↔ model English
+    ├── supabaseMapper.ts        # Adapter tunggal DB Indonesia ↔ model English
+    └── chatbotNlp.ts            # Normalisasi slang, stemming, fuzzy match, slot
 ```
 
-## 2. Modul & Dependensi Ramping (v2.3.0)
+## 2. Modul & Dependensi Ramping (v2.4.0)
 
 - **`@nuxt/ui` v4:** Secara otomatis mendaftarkan & mengelola `@nuxt/fonts` dan `@nuxt/icon` melalui `moduleDependencies` sehingga tidak ada duplikasi paket top-level.
 - **`@iconify-json/lucide`:** Bundle ikon `i-lucide-*` secara offline saat build tanpa memanggil API eksternal.

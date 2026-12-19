@@ -1,6 +1,6 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.3.0)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.4.0)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
@@ -41,7 +41,12 @@ File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Goo
 - **DILARANG:** glassmorphism/blur berat (`backdrop-filter: blur()`), neon gradient, border *conic-gradient* berputar, partikel DOM, drop shadow tebal, atau emoji dekoratif acak.
 - Wajib gunakan `mono-eyebrow`, `tabular`, hairline border 1px, radius `6px`–`8px`, dan ikon `i-lucide-*`.
 
-## 6. Verifikasi Sebelum Selesai
+## 6. Chatbot Deterministik (ZERO LLM)
+
+- Chatbot lokal di pojok kanan bawah (`LazyChatbotAssistantWidget` → `useChatbot.ts` + `app/utils/chatbotNlp.ts` + `app/data/chatbotKnowledge.ts`) **WAJIB tetap 100% deterministik (tanpa API LLM / biaya / paket npm baru)**.
+- Pengetahuan baru wajib ditambahkan secara deklaratif di `app/data/chatbotKnowledge.ts` (jangan membuat rantai `if/else` panjang di file `.vue`).
+
+## 7. Verifikasi Sebelum Selesai
 
 ```bash
 pnpm lint

@@ -1,10 +1,16 @@
-# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.3.0)
+# Serambi Qur’an – Tahfizh Progress Platform (Nuxt 4, v2.4.0)
 
 Platform pencatatan setoran, evaluasi tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk **Pondok Serambi Qur’an, Kabupaten Bogor**.
 
 Dibangun ulang dengan standar **Nuxt 4**, **100% English Code Syntax + Komentar Dwibahasa (EN | ID)**, multi-bahasa resmi **`@nuxtjs/i18n` v10**, aset **WebP**, **Lazy Loading Nuxt 4 (`Lazy*`)**, **`pnpm@10.28.0`**, dan desain **Swiss-editorial / Enterprise Precision** inspirasi **`https://www.adyen.com/`** — cepat, responsif, anti-lag, dan bebas *AI slop*.
 
-## Pembaruan Utama v2.3.0 (Supabase Storage Foto KTS & Cloudflare Env)
+## Pembaruan Utama v2.4.0 (Chatbot Deterministik Interaktif · Zero LLM)
+
+- **Asisten Lokal Pojok Kanan Bawah (`FAB`):** Menggabungkan pola berbobot ala **ELIZA**, **Minsky/GUS Frames** (*slot filling* & *memory frame*), normalisasi slang & stemming Indonesia, serta fuzzy matching **Damerau-Levenshtein** — 0 dependency baru, tanpa API LLM.
+- **Data Live, 114 Surah & Kalkulator Nilai:** Bisa menjawab statistik live Supabase, top Hall of Fame, penerima Award, jumlah ayat 114 surah, hingga menghitung rata-rata & predikat nilai langsung.
+- **Mudah Diekspansi:** Seluruh 22 intent disimpan deklaratif di `app/data/chatbotKnowledge.ts` (lihat `docs/CHATBOT_DETERMINISTIC.md`).
+
+## Fitur Supabase Storage Foto KTS & Cloudflare Env (v2.3.0)
 
 - **Upload Foto KTS ke Supabase Storage:** Foto profil Kartu Tanda Santri diunggah langsung sebagai **`Blob` WebP `320×320`** ke bucket **`student-photos`** (`santri/{id}/avatar.webp`) dan otomatis tersinkron lintas perangkat, lengkap dengan indikator loading & tombol hapus.
 - **Panduan Cloudflare Pages `[vars]` vs Secret:** Menjelaskan banner kuning Dashboard Cloudflare (`wrangler.toml` `[vars]` untuk variabel publik + **Secret** terenkripsi untuk kunci/rahasia).
@@ -52,6 +58,7 @@ pnpm dev
 - [Arsitektur Proyek (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [Sistem Desain Adyen-Inspired (`docs/DESIGN_SYSTEM.md`)](docs/DESIGN_SYSTEM.md)
 - [Panduan i18n (`docs/I18N_GUIDE.md`)](docs/I18N_GUIDE.md)
+- [Panduan Chatbot Deterministik (`docs/CHATBOT_DETERMINISTIC.md`)](docs/CHATBOT_DETERMINISTIC.md)
 - [Skema Database & Mapper Supabase (`docs/DATABASE_SUPABASE.md`)](docs/DATABASE_SUPABASE.md)
 - [Panduan Upload & Kelola GitHub (`docs/DEPLOY_GITHUB.md`)](docs/DEPLOY_GITHUB.md)
 - [Panduan Deploy ke Cloudflare Pages (`docs/DEPLOY_CLOUDFLARE_PAGES.md`)](docs/DEPLOY_CLOUDFLARE_PAGES.md)

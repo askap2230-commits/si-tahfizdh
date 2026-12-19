@@ -357,5 +357,16 @@
     "cardPhotoDeleteFailed": "Gagal menghapus foto dari Supabase Storage",
     "cardBucketMissing": "Bucket Supabase Storage '{bucket}' belum dibuat. Lihat docs/DATABASE_SUPABASE.md.",
     "cardPermissionDenied": "Izin upload Supabase Storage ditolak. Cek kebijakan RLS bucket."
+  },
+  "chatbot": {
+    "fabLabel": "Tanya Asisten",
+    "eyebrow": "ASISTEN DETERMINISTIK · ZERO LLM",
+    "title": "Panduan Interaktif Serambi Qur’an",
+    "welcome": "Halo! Saya asisten lokal Serambi Qur’an (berbasis AI simbolik deterministik, tanpa LLM). Tanyakan apa saja tentang setoran, penilaian, foto KTS di Supabase, Hall of Fame, jumlah ayat 114 surah, atau statistik live.",
+    "placeholder": "Tulis pertanyaanmu... (contoh: berapa ayat Al-Mulk?)",
+    "send": "Kirim pesan",
+    "reset": "Mulai ulang percakapan",
+    "disambiguate": "Saya menemukan beberapa topik yang mirip. Pilih salah satu agar jawabannya tepat:",
+    "fallback": "Maaf, pertanyaan itu di luar cakupan data Serambi Qur’an yang saya miliki. Saya hanya menjawab fakta terverifikasi seputar website ini. Coba pilih topik di bawah:"
   }
 }

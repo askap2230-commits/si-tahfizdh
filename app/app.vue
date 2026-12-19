@@ -24,5 +24,6 @@ onMounted(async () => {
       <NuxtPage />
     </NuxtLayout>
     <UiToastContainer />
+    <LazyChatbotAssistantWidget />
   </UApp>
 </template>
