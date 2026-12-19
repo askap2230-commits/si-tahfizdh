@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.4.0)
+# GitHub Copilot Instructions — Serambi Qur’an (Nuxt 4 v2.5.0)
 
 - Keep **`packageManager: "pnpm@10.28.0"`** (never downgrade to `9.13.2`–`10.12.1`, which triggers deadlock `pnpm/pnpm#9673`).
 - Keep dependencies minimal: do **not** re-add `@nuxt/fonts`, `@nuxt/icon` (`@nuxt/ui` v4 registers them automatically), `@nuxt/image`, or `@nuxt/devtools`. Keep `@iconify-json/lucide` for offline icon bundling and **ESLint v10**.
@@ -9,5 +9,5 @@
 - Upload student ID card photos to **Supabase Storage** (`student-photos`, path `santri/{id}/avatar.webp`, WebP `Blob`); never revert to `localStorage`-only.
 - Keep legacy Supabase schema mapping isolated inside `app/utils/supabaseMapper.ts`.
 - Use **WebP** images with native `<img>` and `Lazy*` Nuxt components for performance.
-- Keep the bottom-right assistant chatbot **100% deterministic (zero LLM)** with declarative intents in `app/data/chatbotKnowledge.ts`.
+- Keep the bottom-right assistant chatbot **100% deterministic (zero LLM)** using the UNIX-modular `app/utils/chatbot/*.ts` engine, 34 declarative intents in `app/data/chatbotKnowledge.ts`, and minimalist FAB UI (no green boxes).
 - Maintain the Adyen-inspired design (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, hairline borders). Avoid AI slop (no heavy blur, neon gradients, or emoji clutter).

@@ -1,5 +1,5 @@
 ---
-description: Strict Nuxt 4 v2.4.0 rules: pnpm 10.28+, slim @nuxt/ui v4 deps, English syntax, bilingual comments, @nuxtjs/i18n v10, WebP, Lazy*, and Adyen anti-AI slop design
+description: Strict Nuxt 4 v2.5.0 rules: pnpm 10.28+, slim @nuxt/ui v4 deps, English syntax, bilingual comments, @nuxtjs/i18n v10, WebP, Lazy*, and Adyen anti-AI slop design
 globs:
   - "app/**/*.{vue,ts,css}"
   - "i18n/**/*.json"
@@ -9,7 +9,7 @@ globs:
   - ".npmrc"
 ---
 
-# Serambi Qur'an v2.4.0 — Cursor Rules
+# Serambi Qur'an v2.5.0 — Cursor Rules
 
 - **NEVER** pin or downgrade `packageManager` to `pnpm@9.13.2`–`pnpm@10.12.1` (causes deadlock `pnpm/pnpm#9673`). Keep `pnpm@10.28.0` or newer.
 - **NEVER** re-add `@nuxt/fonts`, `@nuxt/icon`, `@nuxt/image`, or `@nuxt/devtools` to `package.json` or `nuxt.config.ts`. `@nuxt/ui` v4 manages fonts & icons automatically; keep `@iconify-json/lucide` for offline icon bundling.
@@ -22,5 +22,5 @@ globs:
 - Keep student ID card photos uploaded to **Supabase Storage** (`student-photos`, path `santri/{id}/avatar.webp`, WebP `Blob`). Never revert to `localStorage`-only.
 - Keep all Supabase Indonesian column mappings isolated inside `app/utils/supabaseMapper.ts` (do not force optional `foto_url`/`foto_exp` inside `mapStudentToDb()`).
 - Use **WebP** assets (`public/images/*.webp`) with native `<img>` (`loading="eager"` + `fetchpriority="high"` on hero only; `loading="lazy"` + `decoding="async"` below-the-fold) and Nuxt 4 `Lazy*` components for below-the-fold sections and modals.
-- Keep the bottom-right chatbot **100% deterministic (zero LLM, zero new packages)** inside `app/utils/chatbotNlp.ts`, `app/data/chatbotKnowledge.ts`, `app/composables/useChatbot.ts`, and `app/components/chatbot/AssistantWidget.vue`.
+- Keep the bottom-right chatbot **100% deterministic (zero LLM, zero new packages)** inside `app/utils/chatbot/*.ts`, `app/data/chatbotKnowledge.ts`, `app/composables/useChatbot.ts`, and `app/components/chatbot/AssistantWidget.vue` (minimalist UI, no green square boxes, adaptive thinking & typing animation).
 - Follow the Adyen-inspired design system (`#FFFFFF`, `#F6F5F4`, `#001222`, `#00D16A`, `#E2E5E8` hairline borders, `mono-eyebrow`, `tabular`, `i-lucide-*`). No glassmorphism, neon gradients, or heavy shadows.

@@ -1,6 +1,6 @@
 # AGENTS.md — Mandatory AI Vibe Coding Guardrails
 
-File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.4.0)**.
+File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Google Antigravity IDE, Codex, Claude Code, Cursor, Copilot) pada repositori **Serambi Qur’an (Nuxt 4 v2.5.0)**.
 
 ## 1. Standar Kode & Arsitektur (WAJIB)
 
@@ -43,8 +43,10 @@ File ini adalah **aturan wajib (anti-rusak)** untuk seluruh AI coding agent (Goo
 
 ## 6. Chatbot Deterministik (ZERO LLM)
 
-- Chatbot lokal di pojok kanan bawah (`LazyChatbotAssistantWidget` → `useChatbot.ts` + `app/utils/chatbotNlp.ts` + `app/data/chatbotKnowledge.ts`) **WAJIB tetap 100% deterministik (tanpa API LLM / biaya / paket npm baru)**.
+- Chatbot lokal di pojok kanan bawah (`LazyChatbotAssistantWidget` → `useChatbot.ts` + `app/utils/chatbot/{normalize,stemmer,similarity,slots,router,typing}.ts` + `app/data/chatbotKnowledge.ts`) **WAJIB tetap 100% deterministik (tanpa API LLM / biaya / paket npm baru)**.
 - Pengetahuan baru wajib ditambahkan secara deklaratif di `app/data/chatbotKnowledge.ts` (jangan membuat rantai `if/else` panjang di file `.vue`).
+- Pertahankan arsitektur **UNIX-modular** di `app/utils/chatbot/` (pencocokan tanpa spasi/fonetik 114 surah, Jaro-Winkler, Damerau-Levenshtein, Trigram, BM25, RRF, dan animasi berpikir/mengetik adaptif).
+- **UI FAB/Chatbot:** Jaga desain tetap minimalis tanpa elemen **kotak hijau**, tanpa label teknis *ZERO LLM*, dan tanpa badge persentase confidence.
 
 ## 7. Verifikasi Sebelum Selesai
 

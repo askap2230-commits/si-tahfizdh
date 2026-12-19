@@ -359,14 +359,14 @@
     "cardPermissionDenied": "Supabase Storage upload permission denied. Check bucket RLS policies."
   },
   "chatbot": {
-    "fabLabel": "Ask Assistant",
-    "eyebrow": "DETERMINISTIC ASSISTANT · ZERO LLM",
-    "title": "Serambi Qur’an Interactive Guide",
-    "welcome": "Hello! I am the local Serambi Qur’an assistant (deterministic symbolic AI, zero LLM). Ask about recitations, scoring, Supabase ID photos, Hall of Fame, verse counts for all 114 surahs, or live statistics.",
-    "placeholder": "Type a question... (e.g. how many verses in Al-Mulk?)",
+    "fabLabel": "Ask",
+    "title": "Serambi Assistant",
+    "subtitle": "Guide & website info",
+    "welcome": "Hello! I can help with Serambi Qur’an — registration, Ziyadah & Murajaah, score calculations, Supabase ID photos, Hall of Fame, or verse counts across all 114 surahs.",
+    "placeholder": "Type a question...",
     "send": "Send message",
     "reset": "Reset conversation",
-    "disambiguate": "I found a few close topics. Pick one so I can give the exact answer:",
-    "fallback": "Sorry, that question is outside Serambi Qur’an’s verified knowledge base. Try one of the topics below:"
+    "disambiguate": "Did you mean one of these topics?",
+    "fallback": "That question is outside Serambi Qur’an’s knowledge base. Try a topic below or ask about recitations, scores, ID photos, or any surah."
   }
 }

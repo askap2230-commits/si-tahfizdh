@@ -1,5 +1,5 @@
-// Declarative deterministic chatbot knowledge base (easy to extend by adding new entries)
-// Basis pengetahuan chatbot deterministik deklaratif (mudah diekspansi dengan menambah entri baru)
+// Declarative deterministic chatbot knowledge base (34 factual bilingual intents)
+// Basis pengetahuan chatbot deterministik deklaratif (34 intent faktual dwibahasa)
 
 export type ChatbotDynamicHandler =
   | 'live_stats'
@@ -11,45 +11,57 @@ export type ChatbotDynamicHandler =
 
 export interface ChatbotIntent {
   id: string
-  // Short title shown in disambiguation chips | Judul singkat untuk chip disambiguasi
   label: { id: string, en: string }
-  // Exact phrase bonuses (normalized lowercase) | Bonus kecocokan frasa persis
-  phrases: string[]
-  // Weighted keywords (higher rank = more specific, ELIZA-style) | Kata kunci berbobot ala ELIZA
-  keywords: Array<{ term: string, weight: number }>
-  // Static factual bilingual answers | Jawaban faktual statis dua bahasa
-  answer: { id: string, en: string }
-  // Optional dynamic handler for live store / surah / calculator data | Handler dinamis opsional
-  dynamicHandler?: ChatbotDynamicHandler
-  // Suggested follow-up intent IDs | ID intent lanjutan yang disarankan
-  followUps?: string[]
-  // Topic tag shown in UI badge | Tag topik pada badge UI
   tag: { id: string, en: string }
+  phrases: string[]
+  keywords: Array<{ term: string, weight: number }>
+  answer: { id: string, en: string }
+  dynamicHandler?: ChatbotDynamicHandler
+  followUps?: string[]
 }
 
-// Add new intents below to expand chatbot knowledge without editing UI or engine code
-// Tambahkan intent baru di bawah ini untuk memperluas pengetahuan tanpa mengubah UI atau engine
+// Add new intents below to expand knowledge without editing UI or engine code
+// Tambahkan intent baru di bawah untuk memperluas pengetahuan tanpa mengubah UI atau engine
 export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
   {
     id: 'greeting',
     label: { id: 'Sapaan', en: 'Greeting' },
-    tag: { id: 'UMUM', en: 'GENERAL' },
-    phrases: ['selamat pagi', 'selamat siang', 'selamat sore', 'selamat malam', 'assalamualaikum'],
+    tag: { id: 'Umum', en: 'General' },
+    phrases: ['selamat pagi', 'selamat siang', 'selamat sore', 'selamat malam', 'assalamualaikum', 'apa kabar'],
     keywords: [
       { term: 'halo', weight: 2.2 },
       { term: 'hello', weight: 2.2 },
       { term: 'hey', weight: 1.8 },
     ],
     answer: {
-      id: 'Wa’alaikumussalam / halo! Saya asisten lokal Serambi Qur’an (100% deterministik, tanpa AI LLM). Kamu bisa tanya seputar setoran Ziyadah & Murajaah, nilai minimal, foto KTS di Supabase, Hall of Fame, jumlah ayat 114 surah, atau data live pondok.',
-      en: 'Hello! I am the local Serambi Qur’an assistant (100% deterministic, zero LLM). Ask me about Ziyadah & Murajaah recitations, passing scores, Supabase ID card photos, Hall of Fame, verse counts for all 114 surahs, or live statistics.',
+      id: 'Halo! Saya siap membantu seputar Serambi Qur’an — mulai dari cara daftar, setoran Ziyadah & Murajaah, perhitungan nilai, foto KTS di Supabase, Hall of Fame, hingga cek jumlah ayat dari 114 surah Al-Qur’an. Mau tanya apa?',
+      en: 'Hello! I can help with anything on Serambi Qur’an — registration, Ziyadah & Murajaah recitations, score calculations, Supabase ID card photos, Hall of Fame, or verse counts across all 114 surahs. What would you like to ask?',
     },
     followUps: ['about_platform', 'score_formula', 'kts_photo_supabase'],
   },
   {
+    id: 'smalltalk_help',
+    label: { id: 'Bisa bantu apa saja?', en: 'What can you help with?' },
+    tag: { id: 'Panduan', en: 'Guide' },
+    phrases: ['bisa apa', 'bantu apa', 'menu bantuan', 'daftar perintah', 'what can you do', 'help menu'],
+    keywords: [
+      { term: 'bantu', weight: 2.0 },
+      { term: 'bantuan', weight: 2.2 },
+      { term: 'help', weight: 2.2 },
+      { term: 'panduan', weight: 2.0 },
+      { term: 'guide', weight: 2.0 },
+      { term: 'menu', weight: 1.8 },
+    ],
+    answer: {
+      id: 'Kamu bisa menanyakan:\n• Alur akun (daftar, login, lupa password, logout)\n• Setoran Ziyadah vs Murajaah, cara input/edit/hapus\n• Nilai, batas lulus, & kalkulator (contoh: "hitung nilai 80 85 90")\n• Cek ayat 114 surah (contoh: "surat annas" atau "almulk")\n• Foto KTS di Supabase Storage & solusi gagal upload\n• Hall of Fame, Award, & data live pondok.',
+      en: 'You can ask about:\n• Accounts (register, sign in, recovery, sign out)\n• Ziyadah vs Murajaah & recording/editing/deleting entries\n• Scores, passing grade & calculator (e.g. "score 80 85 90")\n• All 114 surah verse counts (e.g. "annas" or "almulk")\n• Supabase Storage ID card photos & troubleshooting\n• Hall of Fame, Award & live pondok statistics.',
+    },
+    followUps: ['surah_lookup', 'score_calculator', 'live_stats'],
+  },
+  {
     id: 'about_bot',
     label: { id: 'Cara kerja asisten ini', en: 'How this assistant works' },
-    tag: { id: 'MESIN', en: 'ENGINE' },
+    tag: { id: 'Info', en: 'Info' },
     phrases: ['siapa kamu', 'apa kamu ai', 'pakai llm', 'pakai chatgpt', 'who are you', 'are you llm'],
     keywords: [
       { term: 'eliza', weight: 3.0 },
@@ -57,21 +69,21 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'deterministic', weight: 3.0 },
       { term: 'llm', weight: 2.6 },
       { term: 'chatgpt', weight: 2.4 },
-      { term: 'robot', weight: 1.8 },
       { term: 'asisten', weight: 1.6 },
       { term: 'assistant', weight: 1.6 },
+      { term: 'robot', weight: 1.8 },
     ],
     answer: {
-      id: 'Saya bukan AI LLM. Saya berjalan 100% lokal di browser memakai arsitektur simbolik deterministik (pencocokan berbobot ala ELIZA, Frame & Slot Filling ala Marvin Minsky/GUS, normalisasi slang & stemming Indonesia, serta fuzzy matching Damerau-Levenshtein). Cepat, hemat, tanpa API key, dan selalu berpegang pada fakta aplikasi.',
-      en: 'I am not an LLM. I run 100% locally in your browser using deterministic symbolic AI (ELIZA-style weighted matching, Minsky/GUS Frames & slot filling, Indonesian slang normalization & stemming, plus Damerau-Levenshtein fuzzy matching). Fast, free, zero API keys, and strictly factual.',
+      id: 'Saya asisten lokal berbasis aturan deterministik (bukan AI LLM). Jawaban diproses di browser memakai normalisasi slang & stemming Indonesia, pencocokan fonetik tanpa spasi, Jaro-Winkler, Damerau-Levenshtein, Character Trigram, BM25, dan Reciprocal Rank Fusion — cepat, ringan, tanpa API key, dan selalu berbasis fakta website ini.',
+      en: 'I am a deterministic local assistant (not an LLM). Answers are computed in your browser using Indonesian slang normalization & stemming, zero-space phonetic matching, Jaro-Winkler, Damerau-Levenshtein, Character Trigrams, BM25, and Reciprocal Rank Fusion — fast, lightweight, zero API keys, and strictly factual.',
     },
-    followUps: ['tech_stack', 'about_platform', 'live_stats'],
+    followUps: ['tech_stack', 'privacy_security'],
   },
   {
     id: 'about_platform',
     label: { id: 'Tentang Serambi Qur’an', en: 'About Serambi Qur’an' },
-    tag: { id: 'PROFIL', en: 'OVERVIEW' },
-    phrases: ['tentang website', 'apa itu serambi', 'fungsi website', 'fitur apa saja', 'about this website'],
+    tag: { id: 'Profil', en: 'Overview' },
+    phrases: ['tentang website', 'apa itu serambi', 'fungsi website', 'fitur apa saja', 'about this website', 'tujuan website'],
     keywords: [
       { term: 'serambi', weight: 2.2 },
       { term: 'pondok', weight: 2.0 },
@@ -84,38 +96,89 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'about', weight: 1.6 },
     ],
     answer: {
-      id: 'Serambi Qur’an – Tahfizh Progress Platform adalah sistem pencatatan setoran, penilaian tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk Pondok Serambi Qur’an, Kabupaten Bogor. Tersedia dua peran utama: Portal Santri dan Panel Ustadz.',
-      en: 'Serambi Qur’an – Tahfizh Progress Platform tracks recitations, tahfizh evaluations, digital student ID cards, semester promotion requests, and the Hall of Fame for Pondok Serambi Qur’an, Bogor. It supports two roles: Student Portal and Teacher Panel.',
+      id: 'Serambi Qur’an – Tahfizh Progress Platform adalah aplikasi pencatatan setoran, evaluasi tahfizh, Kartu Tanda Santri (KTS) digital, pengajuan kenaikan semester, dan Hall of Fame untuk Pondok Serambi Qur’an, Kabupaten Bogor.',
+      en: 'Serambi Qur’an – Tahfizh Progress Platform tracks recitations, tahfizh evaluations, digital student ID cards, semester promotion requests, and the Hall of Fame for Pondok Serambi Qur’an, Bogor.',
     },
-    followUps: ['auth_guide', 'recitation_types', 'live_stats'],
+    followUps: ['auth_guide', 'roles_overview', 'live_stats'],
+  },
+  {
+    id: 'free_cost',
+    label: { id: 'Apakah gratis digunakan?', en: 'Is it free to use?' },
+    tag: { id: 'Info', en: 'Info' },
+    phrases: ['apakah gratis', 'ada biaya', 'harus bayar', 'berbayar tidak', 'is it free', 'pricing'],
+    keywords: [
+      { term: 'gratis', weight: 3.0 },
+      { term: 'bayar', weight: 2.6 },
+      { term: 'biaya', weight: 2.6 },
+      { term: 'harga', weight: 2.2 },
+      { term: 'free', weight: 2.8 },
+      { term: 'cost', weight: 2.4 },
+    ],
+    answer: {
+      id: 'Ya, platform ini digunakan untuk internal Pondok Serambi Qur’an tanpa biaya langganan di sisi pengguna. Asisten panduan ini juga berjalan 100% lokal di browser sehingga tidak memerlukan kuota atau biaya API AI eksternal.',
+      en: 'Yes, this platform serves Pondok Serambi Qur’an internally with no user subscription fee. This guide assistant also runs 100% locally in your browser with zero external AI API cost.',
+    },
+    followUps: ['about_platform', 'tech_stack'],
   },
   {
     id: 'auth_guide',
-    label: { id: 'Cara daftar & login', en: 'How to register & log in' },
-    tag: { id: 'AKUN', en: 'AUTH' },
-    phrases: ['cara login', 'cara daftar', 'buat akun', 'lupa password', 'kode pemulihan', 'how to login', 'forgot password'],
+    label: { id: 'Cara daftar & login', en: 'How to register & sign in' },
+    tag: { id: 'Akun', en: 'Account' },
+    phrases: ['cara login', 'cara daftar', 'buat akun', 'registrasi santri', 'how to login', 'sign in'],
     keywords: [
-      { term: 'login', weight: 2.4 },
-      { term: 'masuk', weight: 1.8 },
-      { term: 'daftar', weight: 2.2 },
-      { term: 'register', weight: 2.2 },
+      { term: 'login', weight: 2.6 },
+      { term: 'masuk', weight: 1.9 },
+      { term: 'daftar', weight: 2.4 },
+      { term: 'register', weight: 2.4 },
+      { term: 'registrasi', weight: 2.4 },
       { term: 'akun', weight: 2.0 },
       { term: 'account', weight: 2.0 },
-      { term: 'password', weight: 2.4 },
-      { term: 'pemulihan', weight: 2.5 },
-      { term: 'recovery', weight: 2.5 },
-      { term: 'lupa', weight: 2.0 },
     ],
     answer: {
-      id: 'Klik tombol Masuk di kanan atas (atau buka /login). Santri masuk memakai username terdaftar atau mendaftar baru dengan memilih kelas (VII, VIII, IX) dan target juz (1–30). Ustadz masuk memakai username & password; jika lupa password, gunakan fitur pemulihan dengan kode pemulihan yang dikelola melalui Secret Cloudflare Pages.',
-      en: 'Click Sign in at the top right (or visit /login). Students can sign in with their username or register with a class (VII, VIII, IX) and target juz (1–30). Teachers sign in with username & password and can reset access using the recovery code managed via Cloudflare Pages Secrets.',
+      id: 'Klik tombol Masuk di pojok kanan atas (atau buka /login). Santri bisa masuk dengan username atau daftar akun baru (pilih kelas VII, VIII, atau IX dan target juz 1–30). Ustadz masuk memakai username dan password terdaftar.',
+      en: 'Click Sign in at the top right (or visit /login). Students can sign in with their username or register a new account (choosing class VII, VIII, or IX and target juz 1–30). Teachers sign in with username and password.',
     },
-    followUps: ['roles_overview', 'kts_photo_supabase', 'privacy_security'],
+    followUps: ['forgot_password', 'logout_guide', 'roles_overview'],
+  },
+  {
+    id: 'forgot_password',
+    label: { id: 'Lupa password & pemulihan', en: 'Forgot password & recovery' },
+    tag: { id: 'Akun', en: 'Account' },
+    phrases: ['lupa password', 'lupa sandi', 'reset password', 'kode pemulihan', 'forgot password', 'recovery code'],
+    keywords: [
+      { term: 'password', weight: 2.8 },
+      { term: 'sandi', weight: 2.8 },
+      { term: 'pemulihan', weight: 2.8 },
+      { term: 'recovery', weight: 2.8 },
+      { term: 'lupa', weight: 2.4 },
+      { term: 'reset', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Jika Ustadz lupa password, buka modal Masuk → tab Ustadz → pilih opsi lupa password / pemulihan, lalu masukkan kode pemulihan yang diatur oleh admin melalui Secret Dashboard Cloudflare Pages (NUXT_PUBLIC_RECOVERY_CODE). Santri cukup masuk memakai username yang terdaftar.',
+      en: 'If a Teacher forgets their password, open Sign in → Teacher tab → choose recovery, and enter the recovery code configured in Cloudflare Pages Secrets (NUXT_PUBLIC_RECOVERY_CODE). Students only need their registered username.',
+    },
+    followUps: ['auth_guide', 'privacy_security'],
+  },
+  {
+    id: 'logout_guide',
+    label: { id: 'Cara keluar / logout', en: 'How to sign out / logout' },
+    tag: { id: 'Akun', en: 'Account' },
+    phrases: ['cara keluar', 'cara logout', 'ganti akun', 'keluar akun', 'sign out'],
+    keywords: [
+      { term: 'logout', weight: 3.0 },
+      { term: 'keluar', weight: 2.5 },
+      { term: 'logoff', weight: 2.8 },
+    ],
+    answer: {
+      id: 'Di dalam Portal Santri maupun Panel Ustadz, klik tombol Keluar di bagian kanan atas (topbar). Sesi serambi-sess-v3 di browser akan langsung dibersihkan dan kamu diarahkan kembali ke halaman utama.',
+      en: 'Inside either the Student Portal or Teacher Panel, click Sign out in the top-right bar. Your serambi-sess-v3 browser session is cleared immediately and you return to the landing page.',
+    },
+    followUps: ['auth_guide', 'roles_overview'],
   },
   {
     id: 'roles_overview',
     label: { id: 'Perbedaan Santri & Ustadz', en: 'Student vs Teacher roles' },
-    tag: { id: 'PERAN', en: 'ROLES' },
+    tag: { id: 'Peran', en: 'Roles' },
     phrases: ['beda santri dan ustadz', 'akses ustadz', 'akses santri', 'halaman guru', 'portal santri'],
     keywords: [
       { term: 'peran', weight: 2.2 },
@@ -128,38 +191,57 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'panel', weight: 1.6 },
     ],
     answer: {
-      id: 'Portal Santri (/dashboard/student) dipakai untuk memantau grafik setoran, melihat nilai & predikat, membuka Kartu Tanda Santri (KTS) digital, mengunggah foto WebP, dan mengajukan kenaikan semester. Panel Ustadz (/dashboard/teacher) dipakai untuk mencatat/edit/hapus setoran, menyetujui atau menolak pengajuan kenaikan, menetapkan penerima Award, dan mengatur semester aktif.',
-      en: 'The Student Portal (/dashboard/student) lets students track recitation progress, view scores & predicates, open their digital ID card, upload a WebP photo, and request semester promotion. The Teacher Panel (/dashboard/teacher) manages recitations, promotion approvals/rejections, Award selection, and the active semester.',
+      id: 'Portal Santri (/dashboard/student) dipakai memantau setoran, nilai, predikat, KTS digital + foto Supabase, dan pengajuan kenaikan semester. Panel Ustadz (/dashboard/teacher) dipakai mencatat/edit/hapus setoran, menyetujui atau menolak kenaikan, memilih penerima Award, dan mengatur semester aktif.',
+      en: 'The Student Portal (/dashboard/student) tracks recitations, scores, predicates, digital ID card with Supabase photos, and promotion requests. The Teacher Panel (/dashboard/teacher) records/edits/deletes recitations, reviews promotions, selects the Award recipient, and sets the active semester.',
     },
-    followUps: ['teacher_input', 'promotion_flow', 'kts_photo_supabase'],
+    followUps: ['teacher_input', 'promotion_flow', 'navigation_routes'],
+  },
+  {
+    id: 'navigation_routes',
+    label: { id: 'Daftar halaman & rute URL', en: 'Pages & URL routes' },
+    tag: { id: 'Navigasi', en: 'Navigation' },
+    phrases: ['halaman apa saja', 'alamat url', 'daftar route', 'link dashboard', 'url santri', 'url ustadz'],
+    keywords: [
+      { term: 'route', weight: 2.6 },
+      { term: 'rute', weight: 2.6 },
+      { term: 'url', weight: 2.4 },
+      { term: 'link', weight: 2.0 },
+      { term: 'halaman', weight: 2.0 },
+      { term: 'navigasi', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Rute utama website:\n• / — Halaman utama\n• /login — Login & registrasi mandiri\n• /dashboard — Pengarah otomatis sesuai peran\n• /dashboard/student — Portal Santri\n• /dashboard/teacher — Panel Ustadz\n(Rute lama /dashboard/santri dan /dashboard/ustadz otomatis diarahkan ke rute baru.)',
+      en: 'Main routes:\n• / — Landing page\n• /login — Standalone sign in & registration\n• /dashboard — Role-based redirect\n• /dashboard/student — Student Portal\n• /dashboard/teacher — Teacher Panel\n(Legacy /dashboard/santri and /dashboard/ustadz redirect automatically.)',
+    },
+    followUps: ['roles_overview', 'auth_guide'],
   },
   {
     id: 'recitation_types',
     label: { id: 'Ziyadah vs Murajaah', en: 'Ziyadah vs Murajaah' },
-    tag: { id: 'SETORAN', en: 'RECITATION' },
+    tag: { id: 'Setoran', en: 'Recitation' },
     phrases: ['beda ziyadah dan murajaah', 'apa itu ziyadah', 'apa itu murajaah', 'jenis setoran'],
     keywords: [
       { term: 'ziyadah', weight: 3.0 },
       { term: 'murajaah', weight: 3.0 },
-      { term: 'murojaah', weight: 2.8 },
       { term: 'hafalan', weight: 1.8 },
       { term: 'setor', weight: 1.8 },
+      { term: 'setoran', weight: 2.0 },
       { term: 'recitation', weight: 1.8 },
     ],
     answer: {
-      id: 'Ada 2 jenis setoran: Ziyadah adalah tambahan hafalan ayat baru (dihitung sebagai total ayat baru dan menambah bonus poin peringkat +1 setiap 10 ayat). Murajaah adalah mengulang hafalan lama agar mutqin/kuat (tetap masuk rata-rata nilai dan jumlah setoran).',
-      en: 'There are 2 recitation types: Ziyadah adds new memorized verses (counted toward new verses and awards +0.1 ranking points per verse). Murajaah reviews previously memorized verses to strengthen retention (still included in average scores and recitation counts).',
+      id: 'Ziyadah adalah setoran hafalan ayat baru (menambah total ayat baru dan memberi bonus +0,1 poin peringkat per ayat). Murajaah adalah mengulang hafalan lama agar kuat/mutqin (tetap masuk rata-rata nilai dan jumlah setoran).',
+      en: 'Ziyadah adds new memorized verses (counted toward new verses and awards +0.1 ranking points per verse). Murajaah reviews earlier memorization for retention (still counted in average scores and total recitations).',
     },
     followUps: ['score_formula', 'hall_of_fame', 'surah_lookup'],
   },
   {
     id: 'score_formula',
     label: { id: 'Cara penilaian & batas lulus', en: 'Scoring & passing grade' },
-    tag: { id: 'NILAI', en: 'SCORING' },
+    tag: { id: 'Nilai', en: 'Scoring' },
     phrases: ['nilai minimal', 'batas lulus', 'cara hitung nilai', 'arti predikat', 'apa itu mumtaz', 'passing score'],
     keywords: [
-      { term: 'nilai', weight: 2.3 },
-      { term: 'score', weight: 2.3 },
+      { term: 'nilai', weight: 2.4 },
+      { term: 'score', weight: 2.4 },
       { term: 'minimal', weight: 2.0 },
       { term: 'lulus', weight: 2.0 },
       { term: 'kelancaran', weight: 2.6 },
@@ -173,15 +255,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'maqbul', weight: 2.8 },
     ],
     answer: {
-      id: 'Nilai setiap setoran adalah rata-rata bulat dari 3 aspek: Kelancaran, Tajwid, dan Makhraj. Batas minimum lulus default adalah 75 (dapat diatur lewat NUXT_PUBLIC_MIN_SCORE). Predikat: 90–100 = Mumtaz, 80–89 = Jayyid jiddan, 70–79 = Jayyid, di bawah 70 = Maqbul. Coba ketik contoh: "hitung nilai 80 85 90".',
-      en: 'Each recitation score is the rounded average of 3 pillars: Fluency, Tajweed, and Makhraj. Default minimum passing score is 75 (configurable via NUXT_PUBLIC_MIN_SCORE). Predicates: 90–100 = Mumtaz, 80–89 = Jayyid jiddan, 70–79 = Jayyid, below 70 = Maqbul. Try typing: "score 80 85 90".',
+      id: 'Nilai setiap setoran adalah rata-rata bulat dari 3 aspek: Kelancaran, Tajwid, dan Makhraj. Batas minimum lulus default adalah 75 (bisa diubah via NUXT_PUBLIC_MIN_SCORE). Predikat: 90–100 = Mumtaz, 80–89 = Jayyid jiddan, 70–79 = Jayyid, di bawah 70 = Maqbul. Coba ketik contoh: "hitung nilai 80 85 90".',
+      en: 'Each recitation score is the rounded average of Fluency, Tajweed, and Makhraj. Default minimum passing score is 75 (configurable via NUXT_PUBLIC_MIN_SCORE). Predicates: 90–100 = Mumtaz, 80–89 = Jayyid jiddan, 70–79 = Jayyid, below 70 = Maqbul. Try: "score 80 85 90".',
     },
     followUps: ['score_calculator', 'hall_of_fame', 'recitation_types'],
   },
   {
     id: 'score_calculator',
     label: { id: 'Kalkulator nilai setoran', en: 'Recitation score calculator' },
-    tag: { id: 'KALKULATOR', en: 'CALCULATOR' },
+    tag: { id: 'Kalkulator', en: 'Calculator' },
     dynamicHandler: 'score_calculator',
     phrases: ['hitung nilai', 'hitung rata', 'cek nilai', 'kalkulator nilai', 'calculate score'],
     keywords: [
@@ -192,38 +274,69 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'average', weight: 2.2 },
     ],
     answer: {
-      id: 'Kirim 3 angka nilai (Kelancaran, Tajwid, Makhraj), misalnya: "hitung nilai 85 90 88". Saya akan menghitung rata-rata, predikat, dan status kelulusannya secara instan.',
-      en: 'Send 3 numeric scores (Fluency, Tajweed, Makhraj), for example: "calculate score 85 90 88". I will instantly return the average, predicate, and pass/fail status.',
+      id: 'Kirim 3 angka nilai (Kelancaran, Tajwid, Makhraj), misalnya: "hitung nilai 85 90 88". Saya akan langsung menghitung rata-rata, predikat, dan status kelulusannya.',
+      en: 'Send 3 numeric scores (Fluency, Tajweed, Makhraj), e.g. "calculate score 85 90 88". I will instantly return the average, predicate, and pass/fail status.',
     },
     followUps: ['score_formula', 'hall_of_fame'],
   },
   {
     id: 'teacher_input',
     label: { id: 'Cara input setoran (Ustadz)', en: 'Recording recitations (Teacher)' },
-    tag: { id: 'USTADZ', en: 'TEACHER' },
+    tag: { id: 'Ustadz', en: 'Teacher' },
     phrases: ['cara tambah setoran', 'input setoran', 'edit setoran', 'hapus setoran', 'record recitation'],
     keywords: [
       { term: 'input', weight: 2.2 },
       { term: 'catat', weight: 2.2 },
       { term: 'tambah', weight: 1.8 },
       { term: 'edit', weight: 1.9 },
-      { term: 'hapus', weight: 1.6 },
       { term: 'record', weight: 2.0 },
     ],
     answer: {
-      id: 'Di Panel Ustadz (/dashboard/teacher), klik tombol tambah setoran, pilih santri, surah (dari 114 surah resmi lengkap dengan batas ayat otomatis), rentang ayat dari–sampai, jenis (Ziyadah/Murajaah), lalu masukkan nilai Kelancaran, Tajwid, dan Makhraj. Data langsung tersimpan ke Supabase.',
-      en: 'In the Teacher Panel (/dashboard/teacher), click add recitation, choose the student, surah (from 114 surahs with automatic verse limits), start–end verse range, type (Ziyadah/Murajaah), and enter Fluency, Tajweed, and Makhraj scores. Records save directly to Supabase.',
+      id: 'Di Panel Ustadz (/dashboard/teacher), klik tombol tambah setoran, pilih santri, surah (otomatis mengisi batas maksimal ayat dari 114 surah), rentang ayat dari–sampai, jenis (Ziyadah/Murajaah), lalu masukkan nilai Kelancaran, Tajwid, dan Makhraj. Perubahan langsung tersimpan ke Supabase.',
+      en: 'In the Teacher Panel (/dashboard/teacher), click add recitation, pick the student, surah (verse limits autofill from 114 surahs), verse range, type (Ziyadah/Murajaah), and enter Fluency, Tajweed, and Makhraj scores. Records save directly to Supabase.',
     },
-    followUps: ['promotion_flow', 'score_formula', 'surah_lookup'],
+    followUps: ['delete_student', 'promotion_flow', 'surah_lookup'],
+  },
+  {
+    id: 'edit_profile_target',
+    label: { id: 'Kelas & target juz santri', en: 'Classes & student juz target' },
+    tag: { id: 'Santri', en: 'Student' },
+    phrases: ['kelas apa saja', 'target juz', 'ganti kelas', 'ubah target', 'class level'],
+    keywords: [
+      { term: 'kelas', weight: 2.6 },
+      { term: 'class', weight: 2.4 },
+      { term: 'target', weight: 2.4 },
+      { term: 'juz', weight: 2.3 },
+    ],
+    answer: {
+      id: 'Tersedia 3 tingkat kelas: VII, VIII, dan IX, dengan target juz fleksibel antara 1 hingga 30 juz. Kelas dan target juz dipilih saat pendaftaran santri dan tampil di Kartu Tanda Santri (KTS) serta tabel pemantauan Ustadz.',
+      en: 'There are 3 class levels: VII, VIII, and IX, with flexible target juz from 1 to 30. Class and target juz are set during registration and displayed on the Student ID Card and Teacher table.',
+    },
+    followUps: ['juz_amma_short', 'promotion_flow'],
+  },
+  {
+    id: 'delete_student',
+    label: { id: 'Hapus data santri', en: 'Delete student records' },
+    tag: { id: 'Ustadz', en: 'Teacher' },
+    phrases: ['hapus santri', 'cara hapus data', 'delete student', 'hapus akun santri'],
+    keywords: [
+      { term: 'hapus', weight: 2.6 },
+      { term: 'delete', weight: 2.6 },
+    ],
+    answer: {
+      id: 'Hanya Ustadz yang dapat menghapus data santri melalui Panel Ustadz (/dashboard/teacher) dengan dialog konfirmasi. Penghapusan bersifat cascade: seluruh riwayat setoran milik santri tersebut ikut terhapus dari Supabase agar data tetap bersih.',
+      en: 'Only Teachers can delete a student from the Teacher Panel (/dashboard/teacher) with a confirmation dialog. Deletion cascades: all recitation rows belonging to that student are removed cleanly from Supabase.',
+    },
+    followUps: ['teacher_input', 'privacy_security'],
   },
   {
     id: 'promotion_flow',
     label: { id: 'Pengajuan kenaikan semester', en: 'Semester promotion workflow' },
-    tag: { id: 'KENAIKAN', en: 'PROMOTION' },
+    tag: { id: 'Kenaikan', en: 'Promotion' },
     phrases: ['kenaikan semester', 'pengajuan naik', 'naik kelas', 'status pengajuan', 'ditolak ustadz', 'semester promotion'],
     keywords: [
       { term: 'naik', weight: 2.6 },
-      { term: 'semester', weight: 2.5 },
+      { term: 'semester', weight: 2.4 },
       { term: 'aju', weight: 2.4 },
       { term: 'promotion', weight: 2.6 },
       { term: 'tolak', weight: 2.0 },
@@ -232,15 +345,51 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'reject', weight: 2.2 },
     ],
     answer: {
-      id: 'Alur kenaikan semester memiliki 3 status: Pending (ajuan baru menunggu tinjauan ustadz), Approved (disetujui — status santri naik), atau Rejected (ditolak beserta catatan ustadz agar santri tahu hal yang perlu diperbaiki). Semua riwayat waktu kirim, dibaca, dan keputusan tercatat pada timeline.',
-      en: 'Semester promotion has 3 statuses: Pending (awaiting teacher review), Approved (accepted by teacher), or Rejected (declined with a teacher note explaining what to improve). Timestamps for submission, read status, and decision appear on the timeline.',
+      id: 'Status kenaikan semester terdiri dari 3 tahap: Pending (menunggu tinjauan ustadz), Approved (disetujui), atau Rejected (ditolak beserta catatan evaluasi ustadz). Santri bisa memantau waktu pengajuan, dibaca, dan keputusan di timeline status.',
+      en: 'Semester promotion has 3 states: Pending (awaiting teacher review), Approved, or Rejected (with a teacher note explaining what to improve). Students can follow every timestamp on the status timeline.',
     },
-    followUps: ['live_semester', 'roles_overview'],
+    followUps: ['timeline_history', 'notifications_guide', 'live_semester'],
+  },
+  {
+    id: 'timeline_history',
+    label: { id: 'Timeline & riwayat pengajuan', en: 'Timeline & request history' },
+    tag: { id: 'Status', en: 'Status' },
+    phrases: ['timeline status', 'riwayat pengajuan', 'kapan dibaca', 'status pending', 'cek status'],
+    keywords: [
+      { term: 'timeline', weight: 2.8 },
+      { term: 'riwayat', weight: 2.4 },
+      { term: 'status', weight: 2.2 },
+      { term: 'pending', weight: 2.2 },
+      { term: 'history', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Timeline status menampilkan 3 tonggak waktu nyata: (1) Ajuan dikirim oleh santri, (2) Dibaca oleh ustadz, dan (3) Keputusan akhir (Disetujui / Ditolak beserta catatan). Format tanggal otomatis mengikuti bahasa aktif (ID / EN).',
+      en: 'The status timeline tracks 3 real timestamps: (1) Submitted by student, (2) Read by teacher, and (3) Final decision (Approved / Rejected with note). Dates format automatically to your active language (ID / EN).',
+    },
+    followUps: ['promotion_flow', 'notifications_guide'],
+  },
+  {
+    id: 'notifications_guide',
+    label: { id: 'Notifikasi santri & ustadz', en: 'Student & teacher notifications' },
+    tag: { id: 'Info', en: 'Info' },
+    phrases: ['notifikasi apa', 'cek notif', 'tanda merah', 'pesan dari ustadz', 'notification'],
+    keywords: [
+      { term: 'notif', weight: 2.6 },
+      { term: 'notifikasi', weight: 2.8 },
+      { term: 'notification', weight: 2.8 },
+      { term: 'pemberitahuan', weight: 2.4 },
+      { term: 'pesan', weight: 1.8 },
+    ],
+    answer: {
+      id: 'Panel Ustadz menampilkan jumlah ajuan kenaikan baru yang belum dibaca. Sementara Portal Santri menampilkan banner notifikasi otomatis jika pengajuan telah disetujui atau ditolak beserta catatan perbaikan dari Ustadz.',
+      en: 'The Teacher Panel displays the count of unread promotion requests. The Student Portal shows an automatic notification banner whenever a request is approved or rejected with teacher notes.',
+    },
+    followUps: ['promotion_flow', 'timeline_history'],
   },
   {
     id: 'kts_photo_supabase',
     label: { id: 'Foto KTS & Supabase Storage', en: 'ID card photo & Supabase Storage' },
-    tag: { id: 'KTS', en: 'ID CARD' },
+    tag: { id: 'KTS', en: 'ID Card' },
     phrases: ['kartu tanda santri', 'upload foto', 'unggah foto', 'hapus foto', 'ganti foto', 'student card', 'supabase storage'],
     keywords: [
       { term: 'kartu', weight: 2.4 },
@@ -253,15 +402,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'webp', weight: 2.2 },
     ],
     answer: {
-      id: 'Foto Kartu Tanda Santri (KTS) dikompresi otomatis di browser menjadi WebP persegi 320×320, lalu diunggah langsung ke Supabase Storage (bucket default: student-photos, path: santri/{id}/avatar.webp) sehingga langsung tampil di semua perangkat. Tersedia juga tombol Hapus foto. Pastikan bucket publik dan kebijakan RLS SQL sudah aktif sesuai docs/DATABASE_SUPABASE.md.',
-      en: 'Student ID card photos are auto-compressed in the browser to 320×320 WebP Blobs and uploaded directly to Supabase Storage (default bucket: student-photos, path: santri/{id}/avatar.webp), syncing across all devices. A Delete photo button is included. Make sure the public bucket and RLS SQL policies are enabled per docs/DATABASE_SUPABASE.md.',
+      id: 'Foto Kartu Tanda Santri (KTS) dikompresi otomatis di browser menjadi WebP persegi 320×320, lalu diunggah langsung ke Supabase Storage (bucket: student-photos, path: santri/{id}/avatar.webp) sehingga langsung tampil di semua perangkat. Tersedia juga tombol Hapus foto.',
+      en: 'Student ID card photos are compressed in the browser to 320×320 WebP Blobs and uploaded directly to Supabase Storage (bucket: student-photos, path: santri/{id}/avatar.webp), syncing across all devices. A Delete photo button is built in.',
     },
     followUps: ['troubleshoot_photo', 'privacy_security'],
   },
   {
     id: 'troubleshoot_photo',
     label: { id: 'Solusi foto gagal diunggah', en: 'Fix failed photo upload' },
-    tag: { id: 'BANTUAN', en: 'HELP' },
+    tag: { id: 'Bantuan', en: 'Help' },
     phrases: ['foto gagal', 'bucket belum dibuat', 'izin upload ditolak', 'rls ditolak', 'photo upload failed'],
     keywords: [
       { term: 'gagal', weight: 2.2 },
@@ -273,34 +422,34 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'ditolak', weight: 2.0 },
     ],
     answer: {
-      id: 'Jika upload foto gagal: (1) pastikan bucket publik bernama student-photos sudah dibuat di Dashboard Supabase → Storage, (2) jalankan SQL kebijakan RLS (SELECT, INSERT, UPDATE, DELETE) di docs/DATABASE_SUPABASE.md lewat SQL Editor, dan (3) opsional tambahkan kolom foto_url & foto_exp di tabel santri agar cache-busting ?v= tersimpan permanen.',
-      en: 'If photo upload fails: (1) verify a public bucket named student-photos exists in Supabase Dashboard → Storage, (2) run the RLS policy SQL (SELECT, INSERT, UPDATE, DELETE) from docs/DATABASE_SUPABASE.md in SQL Editor, and (3) optionally add foto_url & foto_exp columns on table santri for persistent ?v= cache-busting.',
+      id: 'Jika upload foto gagal: (1) buat bucket publik bernama student-photos di Dashboard Supabase → Storage, (2) jalankan SQL kebijakan RLS (SELECT, INSERT, UPDATE, DELETE) di docs/DATABASE_SUPABASE.md lewat SQL Editor, dan (3) opsional tambahkan kolom foto_url & foto_exp di tabel santri.',
+      en: 'If photo upload fails: (1) create a public bucket named student-photos in Supabase Dashboard → Storage, (2) run the RLS policy SQL from docs/DATABASE_SUPABASE.md in SQL Editor, and (3) optionally add foto_url & foto_exp columns on table santri.',
     },
-    followUps: ['kts_photo_supabase', 'tech_stack'],
+    followUps: ['kts_photo_supabase', 'offline_refresh'],
   },
   {
     id: 'hall_of_fame',
     label: { id: 'Hall of Fame & rumus peringkat', en: 'Hall of Fame & ranking formula' },
-    tag: { id: 'PERINGKAT', en: 'RANKING' },
+    tag: { id: 'Peringkat', en: 'Ranking' },
     phrases: ['hall of fame', 'cara ranking', 'rumus peringkat', 'poin peringkat', 'santri terbaik', 'penghargaan award'],
     keywords: [
       { term: 'peringkat', weight: 2.8 },
       { term: 'fame', weight: 2.8 },
-      { term: 'award', weight: 2.6 },
+      { term: 'award', weight: 2.4 },
       { term: 'terbaik', weight: 2.2 },
       { term: 'poin', weight: 2.2 },
       { term: 'ranking', weight: 2.8 },
     ],
     answer: {
-      id: 'Hall of Fame mengurutkan santri yang memiliki minimal 1 setoran dengan rumus: Poin Peringkat = Rata-rata Nilai + (Total Ayat Ziyadah / 10). Selain peringkat otomatis, Ustadz juga dapat menetapkan satu penerima Award khusus yang tampil pada banner penghargaan.',
-      en: 'The Hall of Fame ranks students with at least 1 recitation using: Ranking Points = Average Score + (Total Ziyadah Verses / 10). Teachers can also manually feature one special Award recipient on the banner.',
+      id: 'Hall of Fame mengurutkan santri yang memiliki minimal 1 setoran dengan rumus: Poin Peringkat = Rata-rata Nilai + (Total Ayat Ziyadah / 10). Ustadz juga dapat memilih satu penerima Award khusus untuk tampil di banner penghargaan.',
+      en: 'The Hall of Fame ranks students with at least 1 recitation using: Ranking Points = Average Score + (Total Ziyadah Verses / 10). Teachers can also highlight one featured Award recipient on the banner.',
     },
     followUps: ['live_ranking', 'live_award', 'score_formula'],
   },
   {
     id: 'live_stats',
     label: { id: 'Statistik data live', en: 'Live platform statistics' },
-    tag: { id: 'LIVE DATA', en: 'LIVE DATA' },
+    tag: { id: 'Data Live', en: 'Live Data' },
     dynamicHandler: 'live_stats',
     phrases: ['jumlah santri', 'berapa santri', 'berapa setoran', 'total setoran', 'statistik sekarang', 'how many students'],
     keywords: [
@@ -308,7 +457,6 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'total', weight: 2.0 },
       { term: 'statistik', weight: 2.4 },
       { term: 'stats', weight: 2.4 },
-      { term: 'berapa', weight: 1.4 },
       { term: 'sekarang', weight: 1.5 },
     ],
     answer: {
@@ -320,15 +468,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
   {
     id: 'live_ranking',
     label: { id: 'Peringkat teratas saat ini', en: 'Current top ranking' },
-    tag: { id: 'LIVE DATA', en: 'LIVE DATA' },
+    tag: { id: 'Data Live', en: 'Live Data' },
     dynamicHandler: 'live_ranking',
     phrases: ['siapa peringkat 1', 'siapa juara', 'top 3', 'siapa teratas', 'who is number 1'],
     keywords: [
-      { term: 'peringkat', weight: 2.0 },
+      { term: 'peringkat', weight: 1.9 },
       { term: 'teratas', weight: 2.4 },
       { term: 'juara', weight: 2.4 },
       { term: 'top', weight: 2.0 },
-      { term: 'siapa', weight: 1.5 },
+      { term: 'siapa', weight: 1.4 },
     ],
     answer: {
       id: 'Belum ada data setoran yang cukup untuk menampilkan peringkat saat ini.',
@@ -339,7 +487,7 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
   {
     id: 'live_award',
     label: { id: 'Penerima Award saat ini', en: 'Current Award recipient' },
-    tag: { id: 'LIVE DATA', en: 'LIVE DATA' },
+    tag: { id: 'Data Live', en: 'Live Data' },
     dynamicHandler: 'live_award',
     phrases: ['siapa award', 'penerima award', 'dapat award', 'award sekarang'],
     keywords: [
@@ -356,7 +504,7 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
   {
     id: 'live_semester',
     label: { id: 'Semester aktif sekarang', en: 'Active semester' },
-    tag: { id: 'LIVE DATA', en: 'LIVE DATA' },
+    tag: { id: 'Data Live', en: 'Live Data' },
     dynamicHandler: 'live_semester',
     phrases: ['semester aktif', 'semester berapa', 'semester sekarang', 'active semester'],
     keywords: [
@@ -373,26 +521,76 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
   {
     id: 'surah_lookup',
     label: { id: 'Cek jumlah ayat 114 surah', en: '114-surah verse lookup' },
-    tag: { id: 'SURAH', en: 'SURAH' },
+    tag: { id: 'Surah', en: 'Surah' },
     dynamicHandler: 'surah_lookup',
-    phrases: ['berapa ayat', 'jumlah ayat', 'nomor surah', 'how many verses'],
+    phrases: ['berapa ayat', 'jumlah ayat', 'nomor surah', 'cek surah', 'how many verses'],
     keywords: [
       { term: 'surah', weight: 2.6 },
-      { term: 'surat', weight: 2.4 },
+      { term: 'surat', weight: 2.6 },
       { term: 'ayat', weight: 2.6 },
       { term: 'verse', weight: 2.6 },
       { term: 'verses', weight: 2.6 },
     ],
     answer: {
-      id: 'Saya punya data lengkap 114 surah Al-Qur’an. Coba sebutkan nama surahnya, misalnya: "berapa ayat surah Al-Mulk?" atau "Al-Kahfi berapa ayat?".',
-      en: 'I have the complete 114-surah dataset. Mention any surah name, for example: "how many verses in Al-Mulk?" or "Al-Kahfi".',
+      id: 'Saya punya data lengkap 114 surah Al-Qur’an. Sebutkan nama surahnya dengan atau tanpa spasi — misalnya: "surat annas", "alfatihah", "almulk", atau "albaqoroh".',
+      en: 'I have the full 114-surah dataset. Type any surah name with or without spaces — e.g. "annas", "alfatihah", "almulk", or "albaqarah".',
     },
-    followUps: ['recitation_types', 'score_formula'],
+    followUps: ['juz_amma_short', 'recitation_types'],
+  },
+  {
+    id: 'juz_amma_short',
+    label: { id: 'Surah pendek / Juz Amma', en: 'Short surahs / Juz Amma' },
+    tag: { id: 'Surah', en: 'Surah' },
+    phrases: ['juz amma', 'surah pendek', 'surat pendek', 'juz 30', 'short surah'],
+    keywords: [
+      { term: 'amma', weight: 2.8 },
+      { term: 'pendek', weight: 2.4 },
+    ],
+    answer: {
+      id: 'Juz Amma (Juz 30) berisi 37 surah dari An-Naba (ke-78, 40 ayat) hingga An-Nas (ke-114, 6 ayat). Kamu bisa langsung mengetik nama surah apa pun di sini — seperti "annaba", "adduha", "alikhlas", "alfalaq", atau "annas" — untuk melihat nomor urut dan jumlah ayatnya.',
+      en: 'Juz Amma (Juz 30) spans 37 surahs from An-Naba (#78, 40 verses) through An-Nas (#114, 6 verses). Type any surah name here — like "annaba", "adduha", "alikhlas", "alfalaq", or "annas" — to see its index and verse count.',
+    },
+    followUps: ['surah_lookup', 'edit_profile_target'],
+  },
+  {
+    id: 'mobile_responsive',
+    label: { id: 'Tampilan HP & perangkat', en: 'Mobile & device support' },
+    tag: { id: 'Akses', en: 'Access' },
+    phrases: ['bisa di hp', 'buka di ponsel', 'responsif hp', 'mobile friendly', 'pakai tablet'],
+    keywords: [
+      { term: 'perangkat', weight: 2.2 },
+      { term: 'responsif', weight: 2.6 },
+      { term: 'responsive', weight: 2.6 },
+      { term: 'tablet', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Ya, seluruh halaman (landing page, login, Portal Santri, Panel Ustadz, modal KTS, dan asisten ini) dirancang responsif penuh untuk layar ponsel, tablet, dan desktop tanpa lag.',
+      en: 'Yes, every page (landing, sign in, Student Portal, Teacher Panel, ID card modal, and this assistant) is fully responsive across phones, tablets, and desktops.',
+    },
+    followUps: ['offline_refresh', 'language_switch'],
+  },
+  {
+    id: 'offline_refresh',
+    label: { id: 'Data belum berubah / refresh', en: 'Stale data / refresh tip' },
+    tag: { id: 'Bantuan', en: 'Help' },
+    phrases: ['data belum berubah', 'tidak terupdate', 'cache lama', 'cara refresh', 'hard refresh'],
+    keywords: [
+      { term: 'refresh', weight: 2.6 },
+      { term: 'cache', weight: 2.6 },
+      { term: 'muat', weight: 2.0 },
+      { term: 'lambat', weight: 2.2 },
+      { term: 'lag', weight: 2.2 },
+    ],
+    answer: {
+      id: 'Jika data atau foto baru belum muncul di perangkat lain, coba muat ulang halaman (hard refresh: Ctrl+Shift+R di desktop atau tarik ke bawah di HP). Pastikan koneksi internet aktif karena data santri, setoran, dan foto KTS disinkronkan dari Supabase.',
+      en: 'If updated data or a new photo has not appeared yet, do a hard refresh (Ctrl+Shift+R on desktop or pull down on mobile). Ensure your internet connection is active since records and ID photos sync from Supabase.',
+    },
+    followUps: ['troubleshoot_photo', 'kts_photo_supabase'],
   },
   {
     id: 'language_switch',
     label: { id: 'Cara ganti bahasa ID / EN', en: 'Switch language ID / EN' },
-    tag: { id: 'BAHASA', en: 'LANGUAGE' },
+    tag: { id: 'Bahasa', en: 'Language' },
     phrases: ['ganti bahasa', 'bahasa inggris', 'bahasa indonesia', 'switch language', 'change language'],
     keywords: [
       { term: 'bahasa', weight: 2.8 },
@@ -402,15 +600,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'i18n', weight: 2.6 },
     ],
     answer: {
-      id: 'Klik tombol pemilih bahasa (ID | EN) di header atas atau di dashboard. Sistem memakai @nuxtjs/i18n resmi dan menyimpan pilihanmu di cookie serambi_locale sehingga tetap bertahan saat halaman dimuat ulang. Saya juga otomatis menjawab mengikuti bahasa yang aktif.',
-      en: 'Click the language switcher (ID | EN) in the top header or dashboard. It uses official @nuxtjs/i18n and saves your choice in the serambi_locale cookie. I also automatically reply in whichever language is active.',
+      id: 'Klik tombol pemilih bahasa (ID | EN) di header atas atau di dashboard. Pilihan disimpan di cookie serambi_locale lewat @nuxtjs/i18n resmi dan saya otomatis menjawab mengikuti bahasa yang sedang aktif.',
+      en: 'Click the language switcher (ID | EN) in the top header or dashboard. Your preference persists in the serambi_locale cookie via official @nuxtjs/i18n, and I reply automatically in your active language.',
     },
     followUps: ['about_platform', 'tech_stack'],
   },
   {
     id: 'tech_stack',
     label: { id: 'Teknologi & deployment', en: 'Tech stack & deployment' },
-    tag: { id: 'TEKNIS', en: 'TECH' },
+    tag: { id: 'Teknis', en: 'Tech' },
     phrases: ['teknologi apa', 'pakai framework apa', 'deploy dimana', 'tech stack', 'cloudflare pages'],
     keywords: [
       { term: 'nuxt', weight: 2.8 },
@@ -423,15 +621,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'deploy', weight: 2.4 },
     ],
     answer: {
-      id: 'Website dibangun dengan Nuxt 4 (TypeScript strict), @nuxt/ui v4, @nuxtjs/i18n v10, Tailwind CSS v4, ikon Lucide offline, Supabase (database & Storage WebP), pnpm 10.28.0, dan di-deploy ke Cloudflare Pages (Nitro preset cloudflare-pages, output dist).',
-      en: 'Built with Nuxt 4 (strict TypeScript), @nuxt/ui v4, @nuxtjs/i18n v10, Tailwind CSS v4, offline Lucide icons, Supabase (database & WebP Storage), pnpm 10.28.0, and deployed to Cloudflare Pages (Nitro cloudflare-pages preset, output dist).',
+      id: 'Website dibangun dengan Nuxt 4 (TypeScript strict), @nuxt/ui v4, @nuxtjs/i18n v10, Tailwind CSS v4, ikon Lucide offline, Supabase (database & Storage WebP), pnpm 10.28.0, dan di-deploy ke Cloudflare Pages (Nitro cloudflare-pages, output dist).',
+      en: 'Built with Nuxt 4 (strict TypeScript), @nuxt/ui v4, @nuxtjs/i18n v10, Tailwind CSS v4, offline Lucide icons, Supabase (database & WebP Storage), pnpm 10.28.0, and deployed to Cloudflare Pages (Nitro cloudflare-pages, output dist).',
     },
     followUps: ['about_bot', 'privacy_security'],
   },
   {
     id: 'privacy_security',
     label: { id: 'Privasi & keamanan data', en: 'Privacy & data security' },
-    tag: { id: 'KEAMANAN', en: 'SECURITY' },
+    tag: { id: 'Keamanan', en: 'Security' },
     phrases: ['apakah aman', 'privasi data', 'data disimpan dimana', 'is it safe'],
     keywords: [
       { term: 'aman', weight: 2.2 },
@@ -442,15 +640,15 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'secret', weight: 2.2 },
     ],
     answer: {
-      id: 'Frontend hanya memakai publishable/anon key Supabase (tidak pernah service_role). Kunci sensitif & kode pemulihan disimpan sebagai Secret terenkripsi di Dashboard Cloudflare Pages. Asisten ini berjalan 100% lokal di browser tanpa mengirim pesan percakapan ke server AI eksternal.',
-      en: 'The frontend only uses the Supabase publishable/anon key (never service_role). Sensitive keys & recovery codes live as encrypted Secrets in Cloudflare Dashboard. This assistant runs 100% locally in your browser without sending chat messages to external AI servers.',
+      id: 'Frontend hanya memakai publishable/anon key Supabase (tidak pernah service_role). Kunci sensitif & kode pemulihan disimpan sebagai Secret terenkripsi di Dashboard Cloudflare Pages. Pesan asisten ini diproses 100% di perangkatmu tanpa dikirim ke server AI luar.',
+      en: 'The frontend only uses the Supabase publishable/anon key (never service_role). Sensitive keys and recovery codes live as encrypted Secrets in Cloudflare Dashboard. Chat messages are processed 100% locally in your browser.',
     },
     followUps: ['about_bot', 'kts_photo_supabase'],
   },
   {
     id: 'thanks',
     label: { id: 'Terima kasih', en: 'Thanks' },
-    tag: { id: 'UMUM', en: 'GENERAL' },
+    tag: { id: 'Umum', en: 'General' },
     phrases: ['terima kasih', 'sampai jumpa', 'makasih banyak', 'thank you'],
     keywords: [
       { term: 'terima', weight: 2.0 },
@@ -462,18 +660,19 @@ export const CHATBOT_INTENTS: readonly ChatbotIntent[] = [
       { term: 'oke', weight: 1.2 },
     ],
     answer: {
-      id: 'Sama-sama! Kalau ada yang ingin ditanyakan lagi soal setoran, nilai, foto KTS, atau surah Al-Qur’an, tinggal ketik di sini.',
+      id: 'Sama-sama! Kalau ada pertanyaan lain soal setoran, nilai, foto KTS, atau surah Al-Qur’an, tinggal tulis di sini.',
       en: 'You are welcome! If you have any other questions about recitations, scores, ID photos, or surahs, just type here.',
     },
     followUps: ['live_stats', 'surah_lookup', 'kts_photo_supabase'],
   },
 ]
 
-// Quick starter chips displayed when chat opens | Chip pertanyaan cepat saat chat dibuka
+// Starter quick-question chips shown when chat opens
+// Chip pertanyaan cepat saat panel chat dibuka
 export const CHATBOT_STARTER_IDS: readonly string[] = [
   'about_platform',
   'score_formula',
   'kts_photo_supabase',
-  'live_stats',
   'surah_lookup',
+  'live_stats',
 ]
